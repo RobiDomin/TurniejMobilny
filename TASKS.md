@@ -42,9 +42,9 @@
 - [x] `MainActivity`, menu dolnej nawigacji (Start, Drużyny, Terminarz, Tabela) i obsługa `WindowInsets`
 
 ### ETAP 6 – Zarządzanie turniejem, ekran główny i drużyny
-- [ ] `HomeFragment` + `HomeViewModel` (stan pusty, statystyki, postęp, najbliższy mecz, skrócona tabela)
-- [ ] `TeamsFragment` + `TeamsViewModel` + `TeamAdapter` (dodawanie, edycja, walidacja, kaskadowe usuwanie z potwierdzeniem)
-- [ ] `SettingsActivity` + `SettingsViewModel` (edycja turnieju, czas trwania meczu z rewalidacją terminarza, wybór motywu)
+- [x] `HomeFragment` + `HomeViewModel` (stan pusty, statystyki, postęp, najbliższy mecz, skrócona tabela)
+- [x] `TeamsFragment` + `TeamsViewModel` + `TeamAdapter` (dodawanie, edycja, walidacja, kaskadowe usuwanie z potwierdzeniem)
+- [x] `SettingsActivity` + `SettingsViewModel` (edycja turnieju, czas trwania meczu z rewalidacją terminarza, wybór motywu)
 
 ### ETAP 7 – Terminarz, konflikty i szczegóły meczów
 - [ ] `ScheduleFragment` + `ScheduleViewModel` + `MatchAdapter` (lista chronologiczna, filtry statusu i drużyny)

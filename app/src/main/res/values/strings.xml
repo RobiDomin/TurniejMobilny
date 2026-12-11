@@ -34,6 +34,7 @@
     <string name="tournament_discipline_label">Dyscyplina sportowa</string>
     <string name="tournament_date_label">Data turnieju (RRRR-MM-DD)</string>
     <string name="tournament_duration_label">Domyślny czas trwania meczu (min)</string>
+    <string name="tournament_date_display_format">Data: %1$s</string>
     <string name="tournament_default_discipline">Piłka nożna</string>
     <string name="action_save">Zapisz</string>
     <string name="action_cancel">Anuluj</string>
