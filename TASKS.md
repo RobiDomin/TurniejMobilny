@@ -47,9 +47,9 @@
 - [x] `SettingsActivity` + `SettingsViewModel` (edycja turnieju, czas trwania meczu z rewalidacją terminarza, wybór motywu)
 
 ### ETAP 7 – Terminarz, konflikty i szczegóły meczów
-- [ ] `ScheduleFragment` + `ScheduleViewModel` + `MatchAdapter` (lista chronologiczna, filtry statusu i drużyny)
-- [ ] `MatchFormDialogFragment` (wybór drużyn, date/time picker, boisko, kontrola konfliktów i par)
-- [ ] `MatchDetailActivity` + `MatchDetailViewModel` (podgląd, edycja danych, atomowy zapis wyniku, potwierdzenie przy zmianie na zaplanowany, zachowanie stanu po obrocie)
+- [x] `ScheduleFragment` + `ScheduleViewModel` + `MatchAdapter` (lista chronologiczna, filtry statusu i drużyny)
+- [x] `MatchFormDialogFragment` (wybór drużyn, date/time picker, boisko, kontrola konfliktów i par)
+- [x] `MatchDetailActivity` + `MatchDetailViewModel` (podgląd, edycja danych, atomowy zapis wyniku, potwierdzenie przy zmianie na zaplanowany, zachowanie stanu po obrocie)
 
 ### ETAP 8 – Wyniki i tabela ligowa
 - [ ] `StandingsFragment` + `StandingsViewModel` + `StandingsAdapter`
