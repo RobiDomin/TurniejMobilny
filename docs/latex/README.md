@@ -1,6 +1,6 @@
 # Kompilacja dokumentacji TurniejMobilny
 
-Źródło to main.tex, ilustracje znajdują się w sąsiednim katalogu screenshots, a diagramy projektowe w katalogu diagrams. Zrzuty przedstawiają wcześniejszą demonstrację. Bieżący protokół testów znajduje się w [TEST_REPORT.md](../../TEST_REPORT.md).
+Głównym źródłem jest main.tex. Podrozdział dowodów korzysta z defense-results.tex. Ilustracje interfejsu znajdują się w ../screenshots, a zrzuty prób w ../defense/screenshots. Przypisanie rzeczywistych zrzutów do scenariuszy jest w [protokole](../defense/PROTOKOL.md).
 
 [Skompilowany dokument A4](main.pdf)
 
@@ -18,3 +18,7 @@ Tectonic sam wykonuje przebiegi potrzebne do ustalenia spisu treści. Pierwsze u
     pdflatex -interaction=nonstopmode -halt-on-error main.tex
 
 Sprawdź, czy kompilacja zakończyła się bez błędu i otwórz main.pdf. Źródło składa dokument na papierze A4 z obsługą języka polskiego.
+
+## Overleaf
+
+Zaimportuj zawartość pakietu dokumentacji z zachowaniem katalogów. Jako główny dokument wybierz docs/latex/main.tex. W Overleaf wybierz pdfLaTeX lub XeLaTeX. Lokalną kompilację zweryfikowano w Tectonic. Po uzupełnieniu faktycznego podziału pracy zespołu ponownie wygeneruj PDF.

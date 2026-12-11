@@ -73,3 +73,18 @@ Wygenerowany plik APK:
 - [`TEST_REPORT.md`](TEST_REPORT.md) – raport z testów automatycznych i zrzutów ekranu
 - [`CHANGELOG.md`](CHANGELOG.md) – historia zmian
 - [`docs/`](docs/) – diagramy UML/ERD/nawigacji, opis algorytmu, cyklu życia, instrukcja obsługi, scenariusze testowe oraz źródła dokumentacji w LaTeX (`docs/latex/main.tex`)
+
+## Obrona i ograniczenia
+
+- [Audyt zgodności z wymaganiami uczelni](UNIVERSITY_COMPLIANCE.md)
+- [Przewodnik obrony](DEFENSE_GUIDE.md)
+- [Protokół i zrzuty przypisane do scenariuszy](docs/defense/PROTOKOL.md)
+
+Aplikacja obsługuje jeden turniej offline. Terminarz wprowadza się ręcznie, a aplikacja nie synchronizuje danych ani nie wymaga kont. Stan weryfikacji urządzeń od API 26 oraz pełnej dostępności zawiera raport zgodności.
+
+## Źródła
+
+- [Tournify, inspiracja funkcjonalna](https://tournifyapp.com/en)
+- [Android Studio](https://developer.android.com/studio/install)
+- [Cykl życia Activity](https://developer.android.com/guide/components/activities/activity-lifecycle), [Fragment](https://developer.android.com/guide/fragments)
+- [Room](https://developer.android.com/training/data-storage/room), [Testowanie aplikacji Android](https://developer.android.com/training/testing)

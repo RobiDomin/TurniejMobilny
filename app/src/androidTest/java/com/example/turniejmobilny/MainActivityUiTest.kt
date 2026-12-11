@@ -13,6 +13,7 @@ import androidx.test.espresso.ViewAction
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -99,10 +100,10 @@ class MainActivityUiTest {
             scenario.recreate()
             onView(withId(R.id.etTournamentName)).check(matches(withText("Niezapisana nazwa")))
             scenario.onActivity { it.findViewById<View>(R.id.btnLoadDemo).performClick() }
-            onView(withText(R.string.settings_overwrite_title)).check(matches(isDisplayed()))
+            onView(withText(R.string.settings_overwrite_title)).inRoot(isDialog()).check(matches(isDisplayed()))
             scenario.recreate()
-            onView(withText(R.string.settings_overwrite_title)).check(matches(isDisplayed()))
-            onView(withId(android.R.id.button2)).perform(click())
+            onView(withText(R.string.settings_overwrite_title)).inRoot(isDialog()).check(matches(isDisplayed()))
+            onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(click())
         }
         assertEquals("Liga w bazie", runBlocking { repository.observeTournament().first()?.name })
     }

@@ -1,0 +1,35 @@
+\subsection{Protokół prób na obronę}
+
+11 grudnia 2026 r. po zainstalowaniu aplikacji na czystym emulatorze Android 11 (API 30) wykonano próby przez rzeczywisty interfejs. Pełny przebieg, oczekiwania, wyniki i dowody są w \nolinkurl{docs/defense/PROTOKOL.md}.
+
+\begin{itemize}
+    \item \textbf{OB-01.} Ręcznie utworzono turniej, cztery drużyny i sześć spotkań od 10:00 do 15:00.
+    \item \textbf{OB-02.} Formularz odrzucił mecz Alfa--Alfa.
+    \item \textbf{OB-03.} Formularz wyniku odrzucił ujemną liczbę bramek.
+    \item \textbf{OB-04.} Po wyniku 2:1 Alfa uzyskała 3 punkty i objęła prowadzenie.
+    \item \textbf{OB-05.} Po korekcie wyniku na 0:1 liderem został Bravo.
+    \item \textbf{OB-06.} Remis 1:1 dał po punkcie. Charlie wyprzedził Alfę bilansem bramkowym.
+    \item \textbf{OB-07.} Po zamknięciu procesu ponownie odczytano turniej, drużyny, mecze i wyniki.
+    \item \textbf{OB-08.} Obrót zachował szczegóły tego samego meczu oraz dwie niezapisane wartości.
+    \item \textbf{OB-09.} Lista drużyn wyświetliła osobny komunikat pustego stanu.
+    \item \textbf{OB-10.} Walidacja odrzuciła duplikat nazwy i konflikt boiska. Filtr pokazał trzy mecze drużyny Charlie.
+    \item \textbf{OB-NET.} Obsługa odpowiedzi API nie dotyczy aplikacji offline.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.29\linewidth]{OB-01-druzyny.png}\hfill\includegraphics[width=.29\linewidth]{OB-01-terminarz-1.png}\hfill\includegraphics[width=.29\linewidth]{OB-02-samomecz.png}
+\caption{Drużyny i terminarz wprowadzono w formularzach. Trzeci kadr pokazuje odrzucenie samomeczu.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.29\linewidth]{OB-03-ujemny.png}\hfill\includegraphics[width=.29\linewidth]{OB-05-wynik.png}\hfill\includegraphics[width=.29\linewidth]{OB-06-tabela-punkty.png}
+\caption{Walidacja wyniku ujemnego, korekta na 0:1 i klasyfikacja po remisie.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.29\linewidth]{OB-09-pusta-lista.png}\hfill\includegraphics[width=.29\linewidth]{OB-08-po.png}\hfill\includegraphics[width=.29\linewidth]{OB-07-po-uruchomieniu.png}
+\caption{Pusta lista, zachowany szkic po obrocie i dane odczytane po wznowieniu procesu.}
+\end{figure}

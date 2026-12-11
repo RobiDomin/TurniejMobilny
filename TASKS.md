@@ -90,4 +90,12 @@
 - [x] Naprawiono przepełnienie tabeli, przypadki graniczne terminarza, import JSON, potwierdzenia podmiany, zachowanie formularzy i izolację testowej bazy.
 - [x] Dodano macierz zgodności i udokumentowano regresje. [Raport](CODEX_AUDIT.md)
 - [x] Końcowa kompilacja APK, 37 testów JVM i po 12 instrumentowanych na API 30 i 37, Lint z 0 błędów.
-- [ ] Pełna demonstracja na minimalnym API 26 oraz niepokryte scenariusze urządzeniowe opisane w protokole. [Scenariusze](docs/test-scenarios.md)
+- [ ] Próba na minimalnym API 26 oraz pełne sprawdzenie dostępności opisane w protokole. [Scenariusze](docs/test-scenarios.md)
+
+## Etap 14 · Weryfikacja uczelniana
+
+- [x] Odczyt obu dokumentów, macierz zgodności i szacunkowa punktacja. [Audyt](UNIVERSITY_COMPLIANCE.md)
+- [x] Próby obrony od zera i dowody na emulatorze API 30. [Protokół](docs/defense/PROTOKOL.md)
+- [x] Kompilacja czystego klonu, testy po poprawce i kompilacja projektu z rozpakowanej paczki.
+- [x] Rozszerzenie LaTeX, kompilacja PDF, przewodnik obrony i dwa lokalne pakiety.
+- [ ] Autorzy potwierdzają rzeczywisty wkład każdej osoby, odświeżają PDF i wysyłają oba pakiety we właściwych miejscach platformy uczelni.

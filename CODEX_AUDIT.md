@@ -196,3 +196,7 @@ Dokończyć protokół demonstracji na API 26, test odbiorcy Share oraz kontrol�
 ## 15. Gotowość do oddania
 
 APK debug, dokumentacja PDF i zestaw danych demonstracyjnych są gotowe do prezentacji. Pełna gotowość do oddania według REQUIREMENTS.md wymaga domknięcia protokołu ręcznego i uzupełnienia go dowodami dla pozostałych scenariuszy. W pierwszej kolejności należy zademonstrować ręczne utworzenie turnieju z czterema drużynami i sześcioma meczami oraz sprawdzić minimalną wersję Androida na dostępnym urządzeniu.
+
+## 16. Uzupełnienie uczelniane
+
+Późniejszy [audyt zgodności z dokumentami prowadzącego](UNIVERSITY_COMPLIANCE.md) uzupełnia ocenę gotowości z sekcji 15. Zbadano obie oficjalne instrukcje. Na czystym emulatorze API 30 wykonano scenariusze obrony z ręcznym wpisaniem czterech drużyn i sześciu meczów. Wyniki i zrzuty przypisane do konkretnych prób są w [protokole](docs/defense/PROTOKOL.md). Osobno skompilowano czysty klon GitHuba i projekt rozpakowany z paczki B. Skrócono etykietę godziny, złożono uzupełniony PDF i przygotowano dwa pakiety. Autorzy uzupełniają podział prac. Próba API 26 i pełna dostępność pozostają otwarte. Bieżące polecenia i statusy opisuje [raport testów](TEST_REPORT.md).

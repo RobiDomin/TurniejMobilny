@@ -13,7 +13,7 @@
 ## 2. Otwarcie i uruchomienie w Android Studio
 
 1. Otwórz katalog główny projektu w Android Studio (`File -> Open`).
-2. Odczekaj na zakończenie synchronizacji Gradle (*Gradle Sync*).
+2. Skonfiguruj lokalizację Android SDK w Android Studio lub w zmiennej środowiskowej ANDROID_HOME. Android Studio może utworzyć lokalny plik local.properties. Po zainstalowaniu platformy android-37.0 i JDK 21 poczekaj na synchronizację Gradle.
 3. Wybierz konfigurację uruchomieniową `app` oraz docelowe urządzenie fizyczne lub emulator (np. `Medium_Phone_API_37.0`).
 4. Kliknij **Run** (`Shift+F10`).
 

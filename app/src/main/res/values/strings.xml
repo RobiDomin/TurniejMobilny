@@ -82,7 +82,7 @@
     <string name="match_form_home_team">Pierwsza drużyna (gospodarze)</string>
     <string name="match_form_away_team">Druga drużyna (goście)</string>
     <string name="match_form_date">Data meczu</string>
-    <string name="match_form_time">Godzina rozpoczęcia</string>
+    <string name="match_form_time">Godzina meczu</string>
     <string name="match_form_pitch">Boisko / miejsce rozegrania</string>
     <string name="match_form_pick_date">Wybierz datę</string>
     <string name="match_form_pick_time">Wybierz godzinę</string>

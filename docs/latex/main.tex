@@ -17,7 +17,7 @@
 \usepackage{geometry}
 \geometry{margin=2.5cm}
 \usepackage{graphicx}
-\graphicspath{{../screenshots/}{screenshots/}{docs/screenshots/}}
+\graphicspath{{../screenshots/}{screenshots/}{docs/screenshots/}{../defense/screenshots/}{defense/screenshots/}{docs/defense/screenshots/}}
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{xurl}
@@ -73,6 +73,24 @@ Aplikacja działa w modelu \textbf{100\% offline-first}, bez wykorzystania backe
 
 Inspiracją funkcjonalną był system Tournify, przy czym aplikacja stanowi w pełni niezależną implementację skupioną na obsłudze jednego turnieju lokalnego, z ręcznym planowaniem terminarza oraz kontrolą kolizji czasowych i boiskowych.
 
+\subsection{Odbiorcy i zespół}
+Organizator tworzy turniej, układa terminarz i wprowadza wyniki. Uczestnik korzysta z tych samych ekranów do sprawdzania godzin, boisk, wyników i tabeli. Aplikacja nie wymaga konta.
+
+Zespół tworzą Dominik Faulhaber, Marek Jóskowiak i Mateusz Baran. \textbf{Podział wykonanych prac wymaga potwierdzenia przez autorów przed oddaniem.}
+
+\subsection{Porównanie z Tournify}
+\begin{tabular}{@{}p{0.20\linewidth}p{0.37\linewidth}p{0.34\linewidth}@{}}
+\toprule
+Obszar & Tournify & TurniejMobilny \\
+\midrule
+Drużyny i format & Obsługa drużyn, zawodników i różnych formatów rozgrywek. & Jeden lokalny turniej piłkarski, jedna runda ligowa. \\
+Terminarz & Układanie ręczne i generowanie planu. & Ręczne parowanie i kontrola kolizji boiska oraz drużyny. \\
+Wyniki & Aktualizacja wyników na wielu urządzeniach. & Wyniki i tabela obliczana lokalnie, udostępnianie tekstu na żądanie. \\
+\bottomrule
+\end{tabular}
+
+Porównanie oparto na opisie producenta. \url{https://tournifyapp.com/en}
+
 \section{Wymagania funkcjonalne i niefunkcjonalne}
 \subsection{Główne funkcje zrealizowane w aplikacji}
 \begin{itemize}
@@ -92,6 +110,15 @@ Inspiracją funkcjonalną był system Tournify, przy czym aplikacja stanowi w pe
     \item Trwałość danych w lokalnej bazie SQLite za pośrednictwem biblioteki Room.
 \end{itemize}
 
+\subsection{Pięć przypadków użycia}
+\begin{enumerate}
+    \item \textbf{UC-1. Konfiguracja turnieju i drużyn.} Organizator wprowadza nazwę, dyscyplinę i datę, a następnie tworzy drużyny o unikalnych nazwach. Aplikacja odrzuca zduplikowane nazwy i nadaje ID.
+    \item \textbf{UC-2. Zaplanowanie meczu.} Mając dwie drużyny, organizator wybiera strony, termin i boisko. Aplikacja wykrywa samomecz, duplikat pary i kolizję.
+    \item \textbf{UC-3. Zapis i korekta wyniku.} W szczegółach spotkania organizator wybiera status i bramki. Zapis uruchamia przeliczenie tabeli.
+    \item \textbf{UC-4. Przeglądanie rozgrywek.} Użytkownik filtruje spotkania według drużyny i statusu oraz przegląda aktualną tabelę.
+    \item \textbf{UC-5. Udostępnienie i kopia lokalna.} Użytkownik udostępnia tekst lub zapisuje kopię JSON. Import sprawdza poprawność i wymaga potwierdzenia podmiany.
+\end{enumerate}
+
 \section{Architektura systemu i wykorzystane technologie}
 Aplikacja została zaimplementowana w języku \textbf{Kotlin} w architekturze \textbf{MVVM + Repository} z wyraźnym rozdzieleniem warstw:
 \begin{enumerate}
@@ -110,8 +137,24 @@ Lokalna baza danych \texttt{turniej\_mobilny.db} składa się z trzech encji:
 \end{itemize}
 Tabela ligowa powstaje w pamięci na podstawie aktualnych wyników i drużyn. Reguły terminarza sprawdzane są w transakcji z zapisem. Import przydziela lokalne klucze i odtwarza relacje w jednej transakcji.
 
+Room pozwala modelować relacje, weryfikuje składnię SQL podczas kompilacji i emituje zmiany danych jako strumienie. Dane pozostają dostępne przy braku sieci oraz po zamknięciu procesu. Baza używa kluczy obcych z kaskadą, a status i wynik są zmieniane jednym poleceniem SQL w transakcji.
+
 \section{Nawigacja i cykl życia komponentów}
 Główna aktywność \texttt{MainActivity} zarządza czterema zakładkami (\textit{Start, Drużyny, Terminarz, Tabela}) oraz otwiera Ustawienia. Start i Terminarz otwierają szczegóły meczu. Formularze turnieju, drużyny i meczu odtwarza menedżer fragmentów. Wybrana zakładka jest zapisywana w \nolinkurl{onSaveInstanceState}, natomiast robocze dane edycji wyniku w \nolinkurl{MatchDetailViewModel} są utrzymywane w \nolinkurl{SavedStateHandle}. Obserwacja strumieni \texttt{StateFlow} odbywa się wyłącznie w stanie \nolinkurl{Lifecycle.State.STARTED} poprzez \nolinkurl{repeatOnLifecycle}.
+
+Start i Terminarz przekazują identyfikator spotkania jako \nolinkurl{EXTRA_MATCH_ID} w jawnym \texttt{Intent}. Szczegóły wiążą ID z ViewModel i obserwują w repozytorium konkretny mecz z nazwami drużyn. Po odtworzeniu widok odczytuje ten sam identyfikator, a szkic pochodzi z \nolinkurl{SavedStateHandle}. Fragmenty głównych ekranów wiążą obserwację z cyklem życia widoku. W \nolinkurl{onDestroyView} zwalniają referencję do bindingu.
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{@{}rcl@{}}
+Start & $\leftrightarrow$ & Drużyny, Terminarz, Tabela (dolna nawigacja) \\
+Start lub Terminarz & $\longrightarrow$ & Szczegóły meczu (Intent z ID) \\
+Terminarz lub Szczegóły & $\longrightarrow$ & Formularz meczu \\
+Pasek główny & $\longrightarrow$ & Ustawienia $\longrightarrow$ selektor kopii \\
+Tabela & $\longrightarrow$ & Systemowy zapis JSON lub udostępnianie \\
+\end{tabular}
+\caption{Przejścia między ekranami i dialogami.}
+\end{figure}
 
 \section{Algorytm obliczania tabeli ligowej}
 \nolinkurl{StandingsCalculator} filtruje wyłącznie spotkania o statusie \texttt{PLAYED} posiadające nieujemne wyniki dla obu różnych drużyn turnieju. Punktacja wynosi 3 punkty za zwycięstwo, 1 za remis i 0 za porażkę. Sumy bramek, bilans i punkty mają typ \texttt{Long}. Kolejność w tabeli ustalana jest deterministycznie według 5 kryteriów:
@@ -157,19 +200,24 @@ Projekt można otworzyć bezpośrednio w Android Studio (AGP 9.5.3, Gradle 9.6.0
 Wygenerowany plik instalacyjny znajduje się pod ścieżką \nolinkurl{app/build/outputs/apk/debug/app-debug.apk}.
 
 \section{Testowanie i wyniki}
-Audyt odtworzył kompilację wersji bazowej, zaliczenie 26 testów JVM i 4 testów instrumentowanych na emulatorze. Lint wersji bazowej zgłosił 0 błędów i 31 ostrzeżeń. Cztery nowe testy odtworzyły błędy tabeli, składni JSON i walidacji terminarza.
+W uzupełnieniu uczelnianym skompilowano czysty klon oraz projekt rozpakowany z paczki. Po poprawkach zaliczono 37 testów JVM i 12 testów instrumentowanych na API 30. Lint zgłosił 0 błędów i 36 ostrzeżeń. Dwa testy tabeli weryfikują punktację wygranej i remisu oraz przeliczenie po korekcie wyniku.
 
 Rozszerzone testy sprawdzają m.in.\ duże wyniki, rollback po błędzie zapisu, równoczesne operacje, nowe identyfikatory importu, ponowne otwarcie bazy i odtwarzanie formularzy. Bieżące wyniki, raporty Gradle i status scenariuszy urządzeniowych znajdują się w \nolinkurl{TEST_REPORT.md} oraz \nolinkurl{CODEX_AUDIT.md}.
+
+\IfFileExists{defense-results.tex}{\input{defense-results.tex}}{\IfFileExists{latex/defense-results.tex}{\input{latex/defense-results.tex}}{\input{docs/latex/defense-results.tex}}}
 
 \section{Ograniczenia i dalszy rozwój}
 Podstawowa wersja aplikacji obsługuje jeden turniej ligowy każdy z każdym w pełni offline, z ręcznym układaniem terminarza i bez ról użytkowników. Możliwe rozszerzenia obejmują obsługę wielu turniejów, automatyczne generowanie terminarza systemem Bergera, fazę pucharową oraz opcjonalną synchronizację chmurową.
 
 \section{Materiały demonstracyjne}
-Repozytorium zawiera pięć diagramów w \nolinkurl{docs/diagrams}, instrukcję demonstracji w \nolinkurl{docs/test-scenarios.md} i instrukcję obsługi w \nolinkurl{docs/user-guide.md}.
+Repozytorium zawiera pięć diagramów w \nolinkurl{docs/diagrams}, przewodnik w \nolinkurl{DEFENSE_GUIDE.md}, protokół w \nolinkurl{docs/defense/PROTOKOL.md} i instrukcję obsługi w \nolinkurl{docs/user-guide.md}.
 
 \section{Źródła}
 \begin{itemize}
-    \item Tournify – inspiracja funkcjonalna: \url{https://tournifyapp.com}
+    \item Tournify, opis funkcji: \url{https://tournifyapp.com/en}
+    \item Android Developers, instalacja środowiska: \url{https://developer.android.com/studio/install}
+    \item Android Developers, fragmenty: \url{https://developer.android.com/guide/fragments}
+    \item Materiały prowadzącego: \textit{Projekt końcowy}, s.~1--2, oraz \textit{Wprowadzenie do projektu aplikacji turniejowej}, s.~1--2. W odrębnym raporcie zgodności cytowano ich sekcje.
     \item Android Developers – Cykl życia Activity: \url{https://developer.android.com/guide/components/activities/activity-lifecycle}
     \item Android Developers – Room Persistence Library: \url{https://developer.android.com/training/data-storage/room}
     \item Android Developers – Testowanie aplikacji: \url{https://developer.android.com/training/testing}
