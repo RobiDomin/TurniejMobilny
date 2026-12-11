@@ -73,7 +73,13 @@
 - [x] Sporządzenie `TEST_REPORT.md` z rzeczywistymi wynikami
 
 ### ETAP 12 – Dokumentacja końcowa i przygotowanie APK
-- [ ] `README.md`, `ARCHITECTURE.md`, aktualizacja `DECISIONS.md` i `CHANGELOG.md`
-- [ ] Komplet dokumentów i diagramów w `docs/` (UML, klasy, ERD, architektura, nawigacja, algorytm, cykl życia, instrukcje, scenariusze)
-- [ ] Kompletna dokumentacja LaTeX w `docs/latex/main.tex` + instrukcja kompilacji
-- [ ] Końcowa weryfikacja APK debug i czystości repozytorium Git
+- [x] `README.md`, `ARCHITECTURE.md`, aktualizacja `DECISIONS.md` i `CHANGELOG.md`
+- [x] Komplet dokumentów i diagramów w `docs/` (UML, klasy, ERD, architektura, nawigacja, algorytm, cykl życia, instrukcje, scenariusze)
+- [x] Kompletna dokumentacja LaTeX w `docs/latex/main.tex` + instrukcja kompilacji *(brak lokalnego kompilatora `pdflatex`/`xelatex` na maszynie — przygotowano źródła gotowe do kompilacji lokalnej lub w Overleaf)*
+- [x] Końcowa weryfikacja APK debug i czystości repozytorium Git
+
+---
+
+## Ograniczenia i elementy oczekujące
+- **Kompilacja PDF z LaTeX:** brak lokalnego pakietu MiKTeX / TeX Live uniemożliwił wygenerowanie `main.pdf` z wiersza poleceń; kompletne źródła znajdują się w `docs/latex/main.tex` wraz z instrukcją w `docs/latex/README.md`.
+- **Ręczne testy systemowych okien Androida (`MT-01`–`MT-04` w `docs/test-scenarios.md`):** eksport/import przez systemowy selektor SAF oraz okno Android Share oczekują na końcowe potwierdzenie manualne przez użytkownika.

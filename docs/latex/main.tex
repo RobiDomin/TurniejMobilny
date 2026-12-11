@@ -1,0 +1,163 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    pdftitle={TurniejMobilny - Dokumentacja końcowa},
+    pdfauthor={Dominik Faulhaber, Marek Jóskowiak, Mateusz Baran}
+}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!8}
+}
+
+\title{
+    \textbf{TurniejMobilny} \\
+    \large Natywna aplikacja mobilna Android do organizacji amatorskiego turnieju piłkarskiego \\
+    \vspace{0.4cm}
+    \normalsize Przedmiot: Systemy urządzeń mobilnych \\
+    WSB Merito w Chorzowie
+}
+
+\author{
+    Dominik Faulhaber \and
+    Marek Jóskowiak \and
+    Mateusz Baran
+}
+
+\date{Grudzień 2026}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\newpage
+\tableofcontents
+\newpage
+
+\section{Charakterystyka i cel projektu}
+\textbf{TurniejMobilny} to natywna aplikacja mobilna dla systemu Android (minimalna wersja Android 8.0, API 26; docelowa API 37), zaprojektowana do kompleksowej organizacji amatorskiego turnieju piłkarskiego rozgrywanego systemem ligowym „każdy z każdym”.
+
+Aplikacja działa w modelu \textbf{100\% offline-first}, bez wykorzystania backendu sieciowego, chmury ani systemu logowania. Takie podejście jest dopasowane do specyfiki lokalnych boisk, gdzie dostęp do sieci bywa ograniczony, a kluczowa jest niezawodność i natychmiastowa aktualizacja tabeli ligowej po zakończeniu spotkania.
+
+Inspiracją funkcjonalną był system Tournify, przy czym aplikacja stanowi w pełni niezależną implementację skupioną na obsłudze jednego turnieju lokalnego, z ręcznym planowaniem terminarza oraz kontrolą kolizji czasowych i boiskowych.
+
+\section{Wymagania funkcjonalne i niefunkcjonalne}
+\subsection{Główne funkcje zrealizowane w aplikacji}
+\begin{itemize}
+    \item \textbf{Zarządzanie turniejem:} tworzenie turnieju (nazwa, dyscyplina sportowa, data, domyślny czas trwania meczu 60 minut) oraz edycja danych w ustawieniach z ponowną walidacją terminarza przy zmianie czasu trwania spotkania.
+    \item \textbf{Zarządzanie drużynami:} dodawanie, edycja i usuwanie drużyn z automatycznym nadawaniem identyfikatorów, blokadą pustych i zduplikowanych nazw oraz potwierdzeniem kaskadowego usunięcia spotkań drużyny.
+    \item \textbf{Terminarz spotkań:} ręczne planowanie meczów, chronologiczne wyświetlanie, filtrowanie według statusu (\textit{Wszystkie, Zaplanowane, Rozegrane}) i drużyny, blokowanie samomeczów, powtarzających się par drużyn oraz kolizji boiskowych i czasowych.
+    \item \textbf{Wyniki i szczegóły meczu:} atomowe zapisywanie statusu \textit{Rozegrany} wraz z nieujemnymi wynikami całkowitymi, walidacja danych wejściowych, potwierdzenie przy cofaniu statusu do \textit{Zaplanowany}.
+    \item \textbf{Dynamiczna tabela ligowa:} automatyczne przeliczanie klasyfikacji na podstawie rozegranych meczów z wyróżnieniem lidera i obsługą wąskich ekranów (przewijanie poziome).
+    \item \textbf{Funkcje dodatkowe:} udostępnianie tabeli i terminarza przez systemowy \texttt{Intent.ACTION\_SEND}, eksport i w pełni walidowany import kopii zapasowej JSON przez \textit{Storage Access Framework}, zestaw demonstracyjny \textit{„Puchar Miasta”} oraz obsługa motywu jasnego, ciemnego i systemowego.
+\end{itemize}
+
+\subsection{Wymagania niefunkcjonalne}
+\begin{itemize}
+    \item Minimalna wersja systemu: Android 8.0 (API 26), docelowa API 37.
+    \item Odporność na zmiany konfiguracji (obrót ekranu) poprzez \texttt{ViewModel}, \texttt{SavedStateHandle} i \texttt{onSaveInstanceState}.
+    \item Interfejs użytkownika w języku polskim oparty na Material Design 3, Android Views i XML (bez Jetpack Compose).
+    \item Trwałość danych w lokalnej bazie SQLite za pośrednictwem biblioteki Room.
+\end{itemize}
+
+\section{Architektura systemu i wykorzystane technologie}
+Aplikacja została zaimplementowana w języku \textbf{Kotlin} w architekturze \textbf{MVVM + Repository} z wyraźnym rozdzieleniem warstw:
+\begin{enumerate}
+    \item \textbf{Warstwa prezentacji (\texttt{ui/}):} aktywności (\texttt{MainActivity}, \texttt{MatchDetailActivity}, \texttt{SettingsActivity}) oraz fragmenty (\texttt{HomeFragment}, \texttt{TeamsFragment}, \texttt{ScheduleFragment}, \texttt{StandingsFragment}, \texttt{MatchFormDialogFragment}), korzystające z \texttt{ViewBinding}, \texttt{RecyclerView} i \texttt{Material Design 3}.
+    \item \textbf{Warstwa ViewModel:} przechowuje stan ekranu w \texttt{StateFlow} oraz zdarzenia jednorazowe w \texttt{SharedFlow}.
+    \item \textbf{Warstwa logiki biznesowej (\texttt{domain/}, \texttt{backup/}):} czysty kod Kotlin pozbawiony zależności od Android SDK, zawierający algorytm tabeli (\texttt{StandingsCalculator}), walidatory oraz serializator/walidator JSON (\texttt{Gson}).
+    \item \textbf{Warstwa danych (\texttt{data/}):} lokalna baza \texttt{TournamentDatabase} (Room + KSP2), DAO ze strumieniami \texttt{Flow}, preferencje motywu (\texttt{ThemePreferences}) oraz transakcyjne repozytorium \texttt{TournamentRepositoryImpl}.
+\end{enumerate}
+
+\section{Model danych i baza Room}
+Lokalna baza danych \texttt{turniej\_mobilny.db} składa się z trzech encji:
+\begin{itemize}
+    \item \textbf{TournamentEntity (\texttt{tournaments}):} \texttt{id}, \texttt{name}, \texttt{discipline}, \texttt{dateIso}, \texttt{matchDurationMinutes}.
+    \item \textbf{TeamEntity (\texttt{teams}):} \texttt{id}, \texttt{tournamentId} (FK \texttt{CASCADE}), \texttt{name}, \texttt{normalizedName} (unikalny indeks na parze \texttt{(tournamentId, normalizedName)}).
+    \item \textbf{MatchEntity (\texttt{matches}):} \texttt{id}, \texttt{tournamentId}, \texttt{homeTeamId}, \texttt{awayTeamId} (FK \texttt{CASCADE}), \texttt{startTimeEpochMillis}, \texttt{pitch}, \texttt{status}, \texttt{homeScore}, \texttt{awayScore}.
+\end{itemize}
+Tabela ligowa nie jest składowana w bazie danych, co gwarantuje jej pełną spójność po każdej zmianie wyniku lub usunięciu drużyny.
+
+\section{Nawigacja i cykl życia komponentów}
+Główna aktywność \texttt{MainActivity} zarządza dolną nawigacją z czterema ekranami (\textit{Start, Drużyny, Terminarz, Tabela}) oraz uruchamia jawnym obiektem \texttt{Intent} aktywności \texttt{SettingsActivity} i \texttt{MatchDetailActivity}. Wybrana zakładka jest zapisywana w \texttt{onSaveInstanceState}, natomiast robocze dane edycji wyniku w \texttt{MatchDetailViewModel} są utrzymywane w \texttt{SavedStateHandle}. Obserwacja strumieni \texttt{StateFlow} odbywa się wyłącznie w stanie \texttt{Lifecycle.State.STARTED} poprzez \texttt{repeatOnLifecycle}.
+
+\section{Algorytm obliczania tabeli ligowej}
+\texttt{StandingsCalculator} filtruje wyłącznie spotkania o statusie \texttt{PLAYED} posiadające nieujemne wyniki dla obu różnych drużyn turnieju. Punktacja wynosi 3 punkty za zwycięstwo, 1 za remis i 0 za porażkę. Kolejność w tabeli ustalana jest deterministycznie według 5 kryteriów:
+\begin{enumerate}
+    \item liczba zdobytych punktów (malejąco),
+    \item bilans bramkowy (malejąco),
+    \item liczba zdobytych bramek (malejąco),
+    \item nazwa drużyny (rosnąco, polski \texttt{Collator} bez rozróżniania wielkości liter),
+    \item identyfikator drużyny (rosnąco).
+\end{enumerate}
+
+\section{Prezentacja interfejsu użytkownika}
+Poniższe zrzuty ekranu pochodzą bezpośrednio z emulatora \texttt{Medium\_Phone\_API\_37.0} (Android 17, API 37) po wczytaniu zestawu demonstracyjnego \textit{„Puchar Miasta”}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.30\textwidth]{../screenshots/01_home_light.png}
+    \hfill
+    \includegraphics[width=0.30\textwidth]{../screenshots/02_teams_light.png}
+    \hfill
+    \includegraphics[width=0.30\textwidth]{../screenshots/03_schedule_light.png}
+    \caption{Ekrany Start, Drużyny i Terminarz w trybie jasnym.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.30\textwidth]{../screenshots/04_standings_light.png}
+    \hfill
+    \includegraphics[width=0.30\textwidth]{../screenshots/05_match_detail_light.png}
+    \hfill
+    \includegraphics[width=0.30\textwidth]{../screenshots/07_home_dark.png}
+    \caption{Tabela ligowa (tryb jasny), Szczegóły meczu oraz Ekran główny (tryb ciemny).}
+\end{figure}
+
+\section{Instrukcja budowania i uruchamiania}
+Projekt można otworzyć bezpośrednio w Android Studio (AGP 9.5.3, Gradle 9.6.0, JDK 21) lub zbudować w terminalu:
+\begin{lstlisting}
+.\gradlew.bat assembleDebug --console=plain
+.\gradlew.bat testDebugUnitTest --console=plain
+.\gradlew.bat lintDebug --console=plain
+\end{lstlisting}
+Wygenerowany plik instalacyjny znajduje się pod ścieżką \texttt{app/build/outputs/apk/debug/app-debug.apk}.
+
+\section{Testowanie i wyniki}
+\begin{itemize}
+    \item \textbf{Testy jednostkowe JVM (\texttt{testDebugUnitTest}):} zaliczono \textbf{26 / 26} testów w 8 klasach (tabela ligowa, walidacja meczów, drużyn, turnieju, parser bramek, walidator JSON, dane demo, formatter udostępniania).
+    \item \textbf{Testy instrumentowane Room i Espresso (\texttt{connectedDebugAndroidTest}):} zaliczono \textbf{4 / 4} testy na emulatorze Android 17 (\texttt{TournamentDatabaseTest} oraz \texttt{MainActivityUiTest}).
+    \item \textbf{Analiza statyczna (\texttt{lintDebug}):} 0 błędów.
+\end{itemize}
+
+\section{Ograniczenia i dalszy rozwój}
+Podstawowa wersja aplikacji obsługuje jeden turniej ligowy każdy z każdym w pełni offline, z ręcznym układaniem terminarza i bez ról użytkowników. Możliwe rozszerzenia obejmują obsługę wielu turniejów, automatyczne generowanie terminarza systemem Bergera, fazę pucharową oraz opcjonalną synchronizację chmurową.
+
+\section{Źródła}
+\begin{itemize}
+    \item Tournify – inspiracja funkcjonalna: \url{https://tournifyapp.com}
+    \item Android Developers – Cykl życia Activity: \url{https://developer.android.com/guide/components/activities/activity-lifecycle}
+    \item Android Developers – Room Persistence Library: \url{https://developer.android.com/training/data-storage/room}
+    \item Android Developers – Testowanie aplikacji: \url{https://developer.android.com/training/testing}
+\end{itemize}
+
+\end{document}
