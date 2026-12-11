@@ -1,5 +1,6 @@
 package com.example.turniejmobilny.data.repository
 
+import android.database.sqlite.SQLiteException
 import androidx.room.withTransaction
 import com.example.turniejmobilny.backup.BackupJsonSerializer
 import com.example.turniejmobilny.backup.BackupMatch
@@ -29,6 +30,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -109,10 +111,7 @@ class TournamentRepositoryImpl(
                     )
                 }
             }
-        }
-
-    override fun observeHasAnyData(): Flow<Boolean> =
-        tournamentDao.observeActiveTournament().map { it != null }
+        }.flowOn(Dispatchers.Default)
 
     override suspend fun createTournament(
         name: String,
@@ -125,9 +124,9 @@ class TournamentRepositoryImpl(
             return@withContext OperationResult.Error(validation.message)
         }
 
-        database.withTransaction {
+        writeChange {
             if (tournamentDao.getActiveTournament() != null) {
-                return@withTransaction OperationResult.Error(
+                return@writeChange OperationResult.Error(
                     "Turniej jest już utworzony. Możesz edytować jego dane w Ustawieniach."
                 )
             }
@@ -154,9 +153,9 @@ class TournamentRepositoryImpl(
             return@withContext OperationResult.Error(validation.message)
         }
 
-        database.withTransaction {
+        writeChange {
             val current = tournamentDao.getActiveTournament()
-                ?: return@withTransaction OperationResult.Error("Najpierw utwórz turniej.")
+                ?: return@writeChange OperationResult.Error("Najpierw utwórz turniej.")
 
             if (current.matchDurationMinutes != matchDurationMinutes) {
                 val teams = teamDao.getTeamsForTournament(current.id).map { it.toDomain() }
@@ -167,7 +166,7 @@ class TournamentRepositoryImpl(
                     matchDurationMinutes = matchDurationMinutes
                 )
                 if (scheduleValidation is ValidationResult.Invalid) {
-                    return@withTransaction OperationResult.Error(
+                    return@writeChange OperationResult.Error(
                         "Nie można zmienić czasu trwania meczu na $matchDurationMinutes min: ${scheduleValidation.message}"
                     )
                 }
@@ -186,14 +185,14 @@ class TournamentRepositoryImpl(
     }
 
     override suspend fun addTeam(name: String): OperationResult<Team> = withContext(Dispatchers.IO) {
-        database.withTransaction {
+        writeChange {
             val tournament = tournamentDao.getActiveTournament()
-                ?: return@withTransaction OperationResult.Error("Najpierw utwórz turniej.")
+                ?: return@writeChange OperationResult.Error("Najpierw utwórz turniej.")
 
             val existingTeams = teamDao.getTeamsForTournament(tournament.id).map { it.toDomain() }
             val validation = TeamValidator.validate(name = name, existingTeams = existingTeams)
             if (validation is ValidationResult.Invalid) {
-                return@withTransaction OperationResult.Error(validation.message)
+                return@writeChange OperationResult.Error(validation.message)
             }
 
             val team = Team(id = 0L, tournamentId = tournament.id, name = name.trim())
@@ -204,9 +203,9 @@ class TournamentRepositoryImpl(
 
     override suspend fun updateTeam(teamId: Long, name: String): OperationResult<Team> =
         withContext(Dispatchers.IO) {
-            database.withTransaction {
+            writeChange {
                 val existing = teamDao.getTeamById(teamId)
-                    ?: return@withTransaction OperationResult.Error("Nie znaleziono drużyny.")
+                    ?: return@writeChange OperationResult.Error("Nie znaleziono drużyny.")
 
                 val tournamentTeams = teamDao.getTeamsForTournament(existing.tournamentId)
                     .map { it.toDomain() }
@@ -216,7 +215,7 @@ class TournamentRepositoryImpl(
                     excludeTeamId = teamId
                 )
                 if (validation is ValidationResult.Invalid) {
-                    return@withTransaction OperationResult.Error(validation.message)
+                    return@writeChange OperationResult.Error(validation.message)
                 }
 
                 val updated = Team(
@@ -233,10 +232,13 @@ class TournamentRepositoryImpl(
         matchDao.countMatchesForTeam(teamId)
     }
 
-    override suspend fun deleteTeam(teamId: Long): OperationResult<Unit> = withContext(Dispatchers.IO) {
-        database.withTransaction {
+    override suspend fun deleteTeam(teamId: Long, expectedMatchCount: Int?): OperationResult<Unit> = withContext(Dispatchers.IO) {
+        writeChange {
             if (teamDao.getTeamById(teamId) == null) {
-                return@withTransaction OperationResult.Error("Nie znaleziono drużyny do usunięcia.")
+                return@writeChange OperationResult.Error("Nie znaleziono drużyny do usunięcia.")
+            }
+            if (expectedMatchCount != null && matchDao.countMatchesForTeam(teamId) != expectedMatchCount) {
+                return@writeChange OperationResult.Error("Liczba meczów drużyny się zmieniła. Potwierdź usunięcie ponownie.")
             }
             teamDao.deleteById(teamId)
             OperationResult.Success(Unit)
@@ -249,9 +251,9 @@ class TournamentRepositoryImpl(
         startTimeEpochMillis: Long,
         pitch: String
     ): OperationResult<Match> = withContext(Dispatchers.IO) {
-        database.withTransaction {
+        writeChange {
             val tournament = tournamentDao.getActiveTournament()
-                ?: return@withTransaction OperationResult.Error("Najpierw utwórz turniej.")
+                ?: return@writeChange OperationResult.Error("Najpierw utwórz turniej.")
 
             val teams = teamDao.getTeamsForTournament(tournament.id).map { it.toDomain() }
             val existingMatches = matchDao.getMatchesForTournament(tournament.id).map { it.toDomain() }
@@ -274,7 +276,7 @@ class TournamentRepositoryImpl(
                 matchDurationMinutes = tournament.matchDurationMinutes
             )
             if (validation is ValidationResult.Invalid) {
-                return@withTransaction OperationResult.Error(validation.message)
+                return@writeChange OperationResult.Error(validation.message)
             }
 
             val newId = matchDao.insert(candidate.toEntity())
@@ -289,11 +291,19 @@ class TournamentRepositoryImpl(
         startTimeEpochMillis: Long,
         pitch: String
     ): OperationResult<Match> = withContext(Dispatchers.IO) {
-        database.withTransaction {
+        writeChange {
             val existing = matchDao.getMatchById(matchId)?.toDomain()
-                ?: return@withTransaction OperationResult.Error("Nie znaleziono meczu.")
+                ?: return@writeChange OperationResult.Error("Nie znaleziono meczu.")
             val tournament = tournamentDao.getActiveTournament()
-                ?: return@withTransaction OperationResult.Error("Nie znaleziono aktywnego turnieju.")
+                ?: return@writeChange OperationResult.Error("Nie znaleziono aktywnego turnieju.")
+
+            if (existing.status == MatchStatus.PLAYED &&
+                (existing.homeTeamId != homeTeamId || existing.awayTeamId != awayTeamId)
+            ) {
+                return@writeChange OperationResult.Error(
+                    "Aby zmienić drużyny rozegranego meczu, najpierw cofnij jego status do zaplanowanego."
+                )
+            }
 
             val teams = teamDao.getTeamsForTournament(tournament.id).map { it.toDomain() }
             val allMatches = matchDao.getMatchesForTournament(tournament.id).map { it.toDomain() }
@@ -312,7 +322,7 @@ class TournamentRepositoryImpl(
                 excludeMatchId = matchId
             )
             if (validation is ValidationResult.Invalid) {
-                return@withTransaction OperationResult.Error(validation.message)
+                return@writeChange OperationResult.Error(validation.message)
             }
 
             matchDao.update(updated.toEntity())
@@ -326,38 +336,36 @@ class TournamentRepositoryImpl(
         homeScore: Int?,
         awayScore: Int?
     ): OperationResult<Unit> = withContext(Dispatchers.IO) {
-        database.withTransaction {
+        writeChange {
             val existing = matchDao.getMatchById(matchId)?.toDomain()
-                ?: return@withTransaction OperationResult.Error("Nie znaleziono meczu.")
+                ?: return@writeChange OperationResult.Error("Nie znaleziono meczu.")
 
-            val normalizedHomeScore = if (status == MatchStatus.SCHEDULED) null else homeScore
-            val normalizedAwayScore = if (status == MatchStatus.SCHEDULED) null else awayScore
 
             val validation = MatchValidator.validateResultValues(
                 homeTeamId = existing.homeTeamId,
                 awayTeamId = existing.awayTeamId,
                 status = status,
-                homeScore = normalizedHomeScore,
-                awayScore = normalizedAwayScore
+                homeScore = homeScore,
+                awayScore = awayScore
             )
             if (validation is ValidationResult.Invalid) {
-                return@withTransaction OperationResult.Error(validation.message)
+                return@writeChange OperationResult.Error(validation.message)
             }
 
             matchDao.updateMatchResult(
                 matchId = matchId,
                 status = status,
-                homeScore = normalizedHomeScore,
-                awayScore = normalizedAwayScore
+                homeScore = homeScore,
+                awayScore = awayScore
             )
             OperationResult.Success(Unit)
         }
     }
 
     override suspend fun deleteMatch(matchId: Long): OperationResult<Unit> = withContext(Dispatchers.IO) {
-        database.withTransaction {
+        writeChange {
             if (matchDao.getMatchById(matchId) == null) {
-                return@withTransaction OperationResult.Error("Nie znaleziono meczu do usunięcia.")
+                return@writeChange OperationResult.Error("Nie znaleziono meczu do usunięcia.")
             }
             matchDao.deleteById(matchId)
             OperationResult.Success(Unit)
@@ -365,36 +373,17 @@ class TournamentRepositoryImpl(
     }
 
     override suspend fun exportBackupJson(): OperationResult<String> = withContext(Dispatchers.IO) {
-        database.withTransaction {
-            val tournament = tournamentDao.getActiveTournament()?.toDomain()
-                ?: return@withTransaction OperationResult.Error("Brak turnieju do wyeksportowania.")
-            val teams = teamDao.getTeamsForTournament(tournament.id).map { it.toDomain() }
-            val matches = matchDao.getMatchesForTournament(tournament.id).map { it.toDomain() }
-
-            val backup = TournamentBackup(
-                schemaVersion = TournamentBackup.CURRENT_SCHEMA_VERSION,
-                exportedAt = Instant.now().toString(),
-                tournament = BackupTournament(
-                    name = tournament.name,
-                    discipline = tournament.discipline,
-                    dateIso = tournament.dateIso,
-                    matchDurationMinutes = tournament.matchDurationMinutes
-                ),
-                teams = teams.map { BackupTeam(id = it.id, name = it.name) },
-                matches = matches.map {
-                    BackupMatch(
-                        id = it.id,
-                        homeTeamId = it.homeTeamId,
-                        awayTeamId = it.awayTeamId,
-                        startTimeEpochMillis = it.startTimeEpochMillis,
-                        pitch = it.pitch,
-                        status = it.status,
-                        homeScore = it.homeScore,
-                        awayScore = it.awayScore
-                    )
-                }
-            )
+        try {
+            val backup = database.withTransaction {
+                val tournament = tournamentDao.getActiveTournament()?.toDomain()
+                    ?: return@withTransaction null
+                val teams = teamDao.getTeamsForTournament(tournament.id).map { it.toDomain() }
+                val matches = matchDao.getMatchesForTournament(tournament.id).map { it.toDomain() }
+                createBackup(tournament, teams, matches)
+            } ?: return@withContext OperationResult.Error("Brak turnieju do wyeksportowania.")
             OperationResult.Success(BackupJsonSerializer.serialize(backup))
+        } catch (_: SQLiteException) {
+            OperationResult.Error("Nie udało się odczytać danych turnieju.")
         }
     }
 
@@ -417,71 +406,85 @@ class TournamentRepositoryImpl(
             if (validation is ValidationResult.Invalid) {
                 return@withContext OperationResult.Error(validation.message)
             }
-
-            database.withTransaction {
-                matchDao.deleteAll()
-                teamDao.deleteAll()
-                tournamentDao.deleteAll()
-
-                val tournamentId = tournamentDao.insert(
-                    Tournament(
-                        id = 0L,
-                        name = backup.tournament.name.trim(),
-                        discipline = backup.tournament.discipline.trim(),
-                        dateIso = backup.tournament.dateIso.trim(),
-                        matchDurationMinutes = backup.tournament.matchDurationMinutes
-                    ).toEntity()
-                )
-
-                val teamEntities = backup.teams.map {
-                    Team(
-                        id = it.id,
-                        tournamentId = tournamentId,
-                        name = it.name.trim()
-                    ).toEntity()
-                }
-                if (teamEntities.isNotEmpty()) {
-                    teamDao.insertAll(teamEntities)
-                }
-
-                val matchEntities = backup.matches.map {
-                    Match(
-                        id = it.id,
-                        tournamentId = tournamentId,
-                        homeTeamId = it.homeTeamId,
-                        awayTeamId = it.awayTeamId,
-                        startTimeEpochMillis = it.startTimeEpochMillis,
-                        pitch = it.pitch.trim(),
-                        status = it.status,
-                        homeScore = it.homeScore,
-                        awayScore = it.awayScore
-                    ).toEntity()
-                }
-                if (matchEntities.isNotEmpty()) {
-                    matchDao.insertAll(matchEntities)
-                }
-                OperationResult.Success(Unit)
-            }
+            replaceTournament(backup, replaceExisting = true)
         }
 
-    override suspend fun loadDemoData(): OperationResult<Unit> = withContext(Dispatchers.IO) {
-        val dataset = DemoDataFactory.create()
-        database.withTransaction {
-            matchDao.deleteAll()
-            teamDao.deleteAll()
-            tournamentDao.deleteAll()
-
-            val tournamentId = tournamentDao.insert(dataset.tournament.copy(id = 0L).toEntity())
-            val teamEntities = dataset.teams.map {
-                it.copy(tournamentId = tournamentId).toEntity()
-            }
-            teamDao.insertAll(teamEntities)
-
-            val matchEntities = dataset.matches.map {
-                it.copy(tournamentId = tournamentId).toEntity()
-            }
-            matchDao.insertAll(matchEntities)
-            OperationResult.Success(Unit)
+    override suspend fun loadDemoData(replaceExisting: Boolean): OperationResult<Unit> =
+        withContext(Dispatchers.IO) {
+            val dataset = DemoDataFactory.create()
+            replaceTournament(createBackup(dataset.tournament, dataset.teams, dataset.matches), replaceExisting)
         }
+
+    private suspend fun replaceTournament(
+        backup: TournamentBackup,
+        replaceExisting: Boolean
+    ): OperationResult<Unit> = writeChange {
+        if (!replaceExisting && tournamentDao.getActiveTournament() != null) {
+            return@writeChange OperationResult.Error(
+                "Turniej już istnieje. Dane demonstracyjne możesz wczytać w Ustawieniach po potwierdzeniu."
+            )
+        }
+
+        tournamentDao.deleteAll()
+        val tournamentId = tournamentDao.insert(
+            Tournament(
+                id = 0L,
+                name = backup.tournament.name.trim(),
+                discipline = backup.tournament.discipline.trim(),
+                dateIso = backup.tournament.dateIso.trim(),
+                matchDurationMinutes = backup.tournament.matchDurationMinutes
+            ).toEntity()
+        )
+
+        val teams = backup.teams.sortedBy { it.id }
+        val localTeamIds = teamDao.insertAll(teams.map {
+            Team(id = 0L, tournamentId = tournamentId, name = it.name.trim()).toEntity()
+        })
+        val teamIdsByBackupId = teams.map { it.id }.zip(localTeamIds).toMap()
+        matchDao.insertAll(backup.matches.sortedBy { it.id }.map {
+            Match(
+                id = 0L,
+                tournamentId = tournamentId,
+                homeTeamId = teamIdsByBackupId.getValue(it.homeTeamId),
+                awayTeamId = teamIdsByBackupId.getValue(it.awayTeamId),
+                startTimeEpochMillis = it.startTimeEpochMillis,
+                pitch = it.pitch.trim(),
+                status = it.status,
+                homeScore = it.homeScore,
+                awayScore = it.awayScore
+            ).toEntity()
+        })
+        OperationResult.Success(Unit)
     }
+
+    private fun createBackup(tournament: Tournament, teams: List<Team>, matches: List<Match>) =
+        TournamentBackup(
+            exportedAt = Instant.now().toString(),
+            tournament = BackupTournament(
+                name = tournament.name,
+                discipline = tournament.discipline,
+                dateIso = tournament.dateIso,
+                matchDurationMinutes = tournament.matchDurationMinutes
+            ),
+            teams = teams.map { BackupTeam(it.id, it.name) },
+            matches = matches.map {
+                BackupMatch(
+                    id = it.id,
+                    homeTeamId = it.homeTeamId,
+                    awayTeamId = it.awayTeamId,
+                    startTimeEpochMillis = it.startTimeEpochMillis,
+                    pitch = it.pitch,
+                    status = it.status,
+                    homeScore = it.homeScore,
+                    awayScore = it.awayScore
+                )
+            }
+        )
+
+    private suspend fun <T> writeChange(block: suspend () -> OperationResult<T>): OperationResult<T> =
+        try {
+            database.withTransaction(block)
+        } catch (_: SQLiteException) {
+            OperationResult.Error("Nie udało się zapisać danych w bazie.")
+        }
 }

@@ -4,6 +4,7 @@ import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.widget.ArrayAdapter
+import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneOffset
 
 class MatchFormDialogFragment : DialogFragment() {
@@ -84,6 +86,7 @@ class MatchFormDialogFragment : DialogFragment() {
 
         dialog.setOnShowListener {
             loadTeamsIntoDropdowns()
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE).isEnabled = false
             dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
                 submitForm(editMatchId, dialog)
             }
@@ -121,6 +124,7 @@ class MatchFormDialogFragment : DialogFragment() {
                 selectedHomeTeamId = teams[position].id
                 binding.tvMatchFormError.isVisible = false
             }
+            (dialog as? AlertDialog)?.getButton(DialogInterface.BUTTON_POSITIVE)?.isEnabled = teams.size >= 2
             binding.actAwayTeam.setOnItemClickListener { _, _, position, _ ->
                 selectedAwayTeamId = teams[position].id
                 binding.tvMatchFormError.isVisible = false
@@ -134,11 +138,8 @@ class MatchFormDialogFragment : DialogFragment() {
             .setTitleText(getString(R.string.match_form_pick_date))
             .setSelection(initialSelection)
             .build()
-        picker.addOnPositiveButtonClickListener { millis ->
-            selectedDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
-            updateDateTimeFields()
-        }
-        picker.show(parentFragmentManager, "match_date_picker")
+        bindDatePicker(picker)
+        picker.showNow(parentFragmentManager, DATE_PICKER_TAG)
     }
 
     private fun showTimePicker() {
@@ -148,23 +149,56 @@ class MatchFormDialogFragment : DialogFragment() {
             .setMinute(selectedMinute)
             .setTitleText(getString(R.string.match_form_pick_time))
             .build()
+        bindTimePicker(picker)
+        picker.showNow(parentFragmentManager, TIME_PICKER_TAG)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        @Suppress("UNCHECKED_CAST")
+        (parentFragmentManager.findFragmentByTag(DATE_PICKER_TAG) as? MaterialDatePicker<Long>)
+            ?.let(::bindDatePicker)
+        (parentFragmentManager.findFragmentByTag(TIME_PICKER_TAG) as? MaterialTimePicker)
+            ?.let(::bindTimePicker)
+    }
+
+    private fun bindDatePicker(picker: MaterialDatePicker<Long>) {
+        picker.clearOnPositiveButtonClickListeners()
+        picker.addOnPositiveButtonClickListener { millis ->
+            selectedDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+            updateDateTimeFields()
+        }
+    }
+
+    private fun bindTimePicker(picker: MaterialTimePicker) {
+        picker.clearOnPositiveButtonClickListeners()
         picker.addOnPositiveButtonClickListener {
             selectedHour = picker.hour
             selectedMinute = picker.minute
             updateDateTimeFields()
         }
-        picker.show(parentFragmentManager, "match_time_picker")
     }
 
     private fun updateDateTimeFields() {
-        val millis = DateTimeFormatterUtil.combineDateAndTime(selectedDate, selectedHour, selectedMinute)
-        binding.etMatchDate.setText(DateTimeFormatterUtil.formatEpochDate(millis))
-        binding.etMatchTime.setText(DateTimeFormatterUtil.formatEpochTime(millis))
+        binding.etMatchDate.setText(DateTimeFormatterUtil.formatIsoDateToPolish(selectedDate.toString()))
+        binding.etMatchTime.setText(DateTimeFormatterUtil.formatLocalTime(LocalTime.of(selectedHour, selectedMinute)))
     }
 
-    private fun submitForm(editMatchId: Long?, dialog: Dialog) {
+    private fun submitForm(editMatchId: Long?, dialog: AlertDialog) {
         binding.tvMatchFormError.isVisible = false
-        val startMillis = DateTimeFormatterUtil.combineDateAndTime(selectedDate, selectedHour, selectedMinute)
+        val time = LocalTime.of(selectedHour, selectedMinute)
+        val originalStart = requireArguments().getLong(ARG_START_TIME, -1L)
+        val unchanged = originalStart > 0L &&
+            DateTimeFormatterUtil.extractLocalDate(originalStart) == selectedDate &&
+            DateTimeFormatterUtil.extractLocalTime(originalStart).withSecond(0).withNano(0) == time
+        val startMillis = if (unchanged) originalStart else DateTimeFormatterUtil.combineDateAndTime(selectedDate, time)
+        if (startMillis == null) {
+            binding.tvMatchFormError.setText(R.string.match_form_invalid_local_time)
+            binding.tvMatchFormError.isVisible = true
+            return
+        }
+        val save = dialog.getButton(DialogInterface.BUTTON_POSITIVE)
+        save.isEnabled = false
         val pitch = binding.etMatchPitch.text?.toString().orEmpty()
         val repository = (requireActivity().application as TurniejMobilnyApp).container.tournamentRepository
 
@@ -188,8 +222,9 @@ class MatchFormDialogFragment : DialogFragment() {
 
             if (_binding == null) return@launch
             when (result) {
-                is OperationResult.Success -> dialog.dismiss()
+                is OperationResult.Success -> dismissAllowingStateLoss()
                 is OperationResult.Error -> {
+                    save.isEnabled = true
                     binding.tvMatchFormError.text = result.message
                     binding.tvMatchFormError.isVisible = true
                 }
@@ -213,6 +248,8 @@ class MatchFormDialogFragment : DialogFragment() {
 
     companion object {
         const val TAG = "MatchFormDialogFragment"
+        private const val DATE_PICKER_TAG = "match_date_picker"
+        private const val TIME_PICKER_TAG = "match_time_picker"
         private const val ARG_MATCH_ID = "arg_match_id"
         private const val ARG_HOME_TEAM_ID = "arg_home_team_id"
         private const val ARG_AWAY_TEAM_ID = "arg_away_team_id"

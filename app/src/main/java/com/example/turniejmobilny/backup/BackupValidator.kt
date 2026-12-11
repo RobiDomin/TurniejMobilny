@@ -27,6 +27,7 @@ object BackupValidator {
         }
 
         val seenTeamIds = mutableSetOf<Long>()
+        val seenTeamNames = mutableSetOf<String>()
         val validatedTeams = mutableListOf<Team>()
         for (team in backup.teams) {
             if (team.id <= 0L) {
@@ -35,12 +36,12 @@ object BackupValidator {
             if (!seenTeamIds.add(team.id)) {
                 return ValidationResult.Invalid("Zduplikowany identyfikator drużyny w kopii zapasowej (${team.id}).")
             }
-            val teamResult = TeamValidator.validate(
-                name = team.name,
-                existingTeams = validatedTeams
-            )
+            val teamResult = TeamValidator.validate(team.name, existingTeams = emptyList())
             if (teamResult is ValidationResult.Invalid) {
                 return teamResult
+            }
+            if (!seenTeamNames.add(TeamValidator.normalizeName(team.name))) {
+                return ValidationResult.Invalid("Drużyna o nazwie „${team.name.trim()}” już istnieje w tym turnieju.")
             }
             validatedTeams.add(
                 Team(

@@ -15,13 +15,13 @@ Projekt realizowany w ramach przedmiotu **Systemy urządzeń mobilnych** na **WS
 - **Dynamiczna tabela ligowa:** obliczana na bieżąco z rozegranych spotkań (3 pkt za wygraną, 1 pkt za remis, 0 pkt za porażkę), sortowana według punktów, bilansu bramek, bramek zdobytych, nazwy alfabetycznie (polski `Collator`) i ID drużyny; obsługa wąskich ekranów przez przewijanie poziome.
 - **Funkcje dodatkowe (offline-first):**
   - udostępnianie tabeli ligowej i terminarza w formie tekstowej (`Intent.ACTION_SEND`),
-  - eksport i pełny walidowany import kopii zapasowej JSON przez systemowy **Storage Access Framework** (bez szerokich uprawnień do pamięci),
+  - eksport i walidowany import kopii JSON do 16 MiB przez systemowy **Storage Access Framework**, bez uprawnień do całej pamięci,
   - opcjonalny zestaw danych demonstracyjnych **„Puchar Miasta”** (4 drużyny, 6 meczów),
   - tryb **jasny**, **ciemny** i **systemowy** oraz odporność na obrót ekranu.
 
 ---
 
-## Zrzuty ekranu (emulator Android 17 / API 37)
+## Zrzuty z wcześniejszej demonstracji (emulator Android 17 / API 37)
 
 | Start (jasny) | Drużyny (jasny) | Terminarz (jasny) | Tabela (jasny) |
 | :---: | :---: | :---: | :---: |
@@ -62,6 +62,9 @@ Wygenerowany plik APK:
 ---
 
 ## Dokumentacja projektu
+
+- [Niezależny audyt techniczny](CODEX_AUDIT.md)
+- [Skompilowana dokumentacja akademicka](docs/latex/main.pdf)
 
 - [`REQUIREMENTS.md`](REQUIREMENTS.md) – specyfikacja wymagań projektowych
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) – opis architektury i przepływu danych

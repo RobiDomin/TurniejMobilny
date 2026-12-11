@@ -2,6 +2,18 @@
 
 Wszystkie istotne zmiany w projekcie **TurniejMobilny** są dokumentowane w tym pliku zgodnie z konwencją [Keep a Changelog](https://keepachangelog.com/pl/1.0.0/).
 
+## [Unreleased]
+
+### Poprawiono
+
+- Sumowanie bramek, bilansu i punktów, szerokość kolumn liczbowych i kontrast pozycji lidera w jasnej tabeli.
+- Sprawdzanie czasu spotkania, przynależności drużyn, zmiany stron rozegranego meczu i danych przekazywanych do zapisu wyniku.
+- Ścisłe odczytywanie kopii JSON do 16 MiB, zapis i odczyt SAF w tle oraz zachowanie istniejącego turnieju przy nieudanej podmianie.
+- Przydzielanie lokalnych identyfikatorów po imporcie lub podmianie danych demo.
+- Odtwarzanie formularzy i potwierdzeń, działanie Wstecz, obsługę klawiatury oraz dostęp do eksportu JSON z Tabeli.
+- Izolację bazy w Espresso. Dodano regresje dla logiki, transakcji i odtwarzania ekranów.
+
+
 ## [1.0.0] – 2026-12-11
 
 ### Added

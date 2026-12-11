@@ -2,6 +2,7 @@ package com.example.turniejmobilny.ui
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -19,6 +20,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private var selectedTabId: Int = R.id.nav_home
+    private val returnToStart = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = navigateToTab(R.id.nav_home)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,9 +41,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.bottomNav.selectedItemId = selectedTabId
+        returnToStart.isEnabled = selectedTabId != R.id.nav_home
+        onBackPressedDispatcher.addCallback(this, returnToStart)
         binding.bottomNav.setOnItemSelectedListener { item ->
             if (selectedTabId != item.itemId || supportFragmentManager.findFragmentById(R.id.fragmentContainer) == null) {
                 selectedTabId = item.itemId
+                returnToStart.isEnabled = selectedTabId != R.id.nav_home
                 showTabFragment(item.itemId)
             }
             true

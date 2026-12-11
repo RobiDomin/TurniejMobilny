@@ -31,6 +31,4 @@ interface TeamDao {
     @Query("DELETE FROM teams WHERE id = :teamId")
     suspend fun deleteById(teamId: Long)
 
-    @Query("DELETE FROM teams")
-    suspend fun deleteAll()
 }

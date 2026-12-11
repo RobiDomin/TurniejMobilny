@@ -8,8 +8,8 @@ flowchart LR
     Schedule["ScheduleFragment (Terminarz)"]
     Standings["StandingsFragment (Tabela)"]
 
-    TournamentDlg["Dialog utworzenia turnieju"]
-    TeamDlg["Dialog dodania / edycji drużyny"]
+    TournamentDlg["TournamentFormDialogFragment"]
+    TeamDlg["TeamFormDialogFragment"]
     MatchDlg["MatchFormDialogFragment"]
     MatchDetail["MatchDetailActivity (Intent + EXTRA_MATCH_ID)"]
     Settings["SettingsActivity (Intent)"]
@@ -34,6 +34,8 @@ flowchart LR
 
     MatchDetail -->|"Edytuj dane spotkania"| MatchDlg
     Standings -->|"Udostępnij tabelę"| Share
+    Standings -->|"Eksportuj dane do JSON"| Settings
+    Standings -->|"Wstecz z zakładki"| Home
 
     Settings -->|"Eksport / Import JSON"| SAF
     Settings -->|"Udostępnij"| Share

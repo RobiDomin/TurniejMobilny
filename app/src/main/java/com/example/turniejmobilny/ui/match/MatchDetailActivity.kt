@@ -65,7 +65,8 @@ class MatchDetailActivity : AppCompatActivity() {
             val bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.matchDetailRoot.updatePadding(left = bars.left, right = bars.right)
             binding.appBarLayout.updatePadding(top = bars.top)
-            binding.matchDetailScroll.updatePadding(bottom = bars.bottom)
+            val bottom = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()).bottom
+            binding.matchDetailScroll.updatePadding(bottom = bottom)
             WindowInsetsCompat.CONSUMED
         }
     }
@@ -109,9 +110,10 @@ class MatchDetailActivity : AppCompatActivity() {
         }
 
         binding.btnEditMetadata.setOnClickListener {
+            if (supportFragmentManager.findFragmentByTag(MatchFormDialogFragment.TAG) != null) return@setOnClickListener
             val match = viewModel.uiState.value.matchWithTeams?.match ?: return@setOnClickListener
             MatchFormDialogFragment.newEditInstance(match)
-                .show(supportFragmentManager, MatchFormDialogFragment.TAG)
+                .showNow(supportFragmentManager, MatchFormDialogFragment.TAG)
         }
 
         binding.btnDeleteMatch.setOnClickListener {

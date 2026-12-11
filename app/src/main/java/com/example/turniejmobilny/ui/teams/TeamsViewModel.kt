@@ -44,15 +44,18 @@ class TeamsViewModel(
         repository.observeTeams(),
         repository.observeMatchesWithTeams()
     ) { tournament, teams, matches ->
-        val items = teams.map { team ->
-            val teamMatches = matches.filter {
-                it.match.homeTeamId == team.id || it.match.awayTeamId == team.id
+        val total = mutableMapOf<Long, Int>()
+        val played = mutableMapOf<Long, Int>()
+        for ((match) in matches) {
+            total[match.homeTeamId] = total.getOrDefault(match.homeTeamId, 0) + 1
+            total[match.awayTeamId] = total.getOrDefault(match.awayTeamId, 0) + 1
+            if (match.status == MatchStatus.PLAYED) {
+                played[match.homeTeamId] = played.getOrDefault(match.homeTeamId, 0) + 1
+                played[match.awayTeamId] = played.getOrDefault(match.awayTeamId, 0) + 1
             }
-            TeamUiItem(
-                team = team,
-                totalMatches = teamMatches.size,
-                playedMatches = teamMatches.count { it.match.status == MatchStatus.PLAYED }
-            )
+        }
+        val items = teams.map { team ->
+            TeamUiItem(team, total.getOrDefault(team.id, 0), played.getOrDefault(team.id, 0))
         }
         TeamsUiState(
             isLoading = false,
@@ -65,26 +68,6 @@ class TeamsViewModel(
         initialValue = TeamsUiState()
     )
 
-    fun addTeam(name: String, onCompleted: (OperationResult<Team>) -> Unit) {
-        viewModelScope.launch {
-            val result = repository.addTeam(name)
-            onCompleted(result)
-            if (result is OperationResult.Success) {
-                _events.emit(TeamsEvent.ShowMessage("Dodano drużynę „${result.data.name}”."))
-            }
-        }
-    }
-
-    fun updateTeam(teamId: Long, name: String, onCompleted: (OperationResult<Team>) -> Unit) {
-        viewModelScope.launch {
-            val result = repository.updateTeam(teamId, name)
-            onCompleted(result)
-            if (result is OperationResult.Success) {
-                _events.emit(TeamsEvent.ShowMessage("Zaktualizowano drużynę „${result.data.name}”."))
-            }
-        }
-    }
-
     fun requestDeleteTeam(team: Team) {
         viewModelScope.launch {
             val matchCount = repository.getMatchCountForTeam(team.id)
@@ -92,9 +75,9 @@ class TeamsViewModel(
         }
     }
 
-    fun confirmDeleteTeam(team: Team) {
+    fun confirmDeleteTeam(team: Team, expectedMatchCount: Int) {
         viewModelScope.launch {
-            when (val result = repository.deleteTeam(team.id)) {
+            when (val result = repository.deleteTeam(team.id, expectedMatchCount)) {
                 is OperationResult.Success ->
                     _events.emit(TeamsEvent.ShowMessage("Usunięto drużynę „${team.name}”."))
                 is OperationResult.Error ->

@@ -1,6 +1,5 @@
 package com.example.turniejmobilny.ui.home
 
-import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -15,22 +14,16 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.turniejmobilny.R
 import com.example.turniejmobilny.TurniejMobilnyApp
-import com.example.turniejmobilny.databinding.DialogTournamentFormBinding
 import com.example.turniejmobilny.databinding.FragmentHomeBinding
-import com.example.turniejmobilny.domain.model.OperationResult
 import com.example.turniejmobilny.domain.model.Tournament
 import com.example.turniejmobilny.ui.MainActivity
 import com.example.turniejmobilny.ui.match.MatchDetailActivity
 import com.example.turniejmobilny.ui.settings.SettingsActivity
 import com.example.turniejmobilny.util.DateTimeFormatterUtil
 import com.example.turniejmobilny.util.simpleFactory
-import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 class HomeFragment : Fragment() {
 
@@ -177,52 +170,9 @@ class HomeFragment : Fragment() {
     }
 
     private fun showCreateTournamentDialog() {
-        val dialogBinding = DialogTournamentFormBinding.inflate(layoutInflater)
-        dialogBinding.etTournamentDiscipline.setText(getString(R.string.tournament_default_discipline))
-        dialogBinding.etTournamentDate.setText(LocalDate.now().toString())
-        dialogBinding.etTournamentDuration.setText(Tournament.DEFAULT_MATCH_DURATION_MINUTES.toString())
-
-        dialogBinding.etTournamentDate.setOnClickListener {
-            val picker = MaterialDatePicker.Builder.datePicker()
-                .setTitleText(getString(R.string.match_form_pick_date))
-                .build()
-            picker.addOnPositiveButtonClickListener { millis ->
-                val date = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
-                dialogBinding.etTournamentDate.setText(date.toString())
-            }
-            picker.show(parentFragmentManager, "tournament_date_picker")
+        if (childFragmentManager.findFragmentByTag(TournamentFormDialogFragment.TAG) == null) {
+            TournamentFormDialogFragment().showNow(childFragmentManager, TournamentFormDialogFragment.TAG)
         }
-
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.tournament_create_title)
-            .setView(dialogBinding.root)
-            .setPositiveButton(R.string.action_create, null)
-            .setNegativeButton(R.string.action_cancel, null)
-            .create()
-
-        dialog.setOnShowListener {
-            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
-                dialogBinding.tilTournamentName.error = null
-                dialogBinding.tilTournamentDiscipline.error = null
-                dialogBinding.tilTournamentDate.error = null
-                dialogBinding.tilTournamentDuration.error = null
-
-                val name = dialogBinding.etTournamentName.text?.toString().orEmpty()
-                val discipline = dialogBinding.etTournamentDiscipline.text?.toString().orEmpty()
-                val dateIso = dialogBinding.etTournamentDate.text?.toString().orEmpty()
-                val duration = dialogBinding.etTournamentDuration.text?.toString()?.trim()?.toIntOrNull() ?: -1
-
-                viewModel.createTournament(name, discipline, dateIso, duration) { result ->
-                    when (result) {
-                        is OperationResult.Success -> dialog.dismiss()
-                        is OperationResult.Error -> {
-                            dialogBinding.tilTournamentName.error = result.message
-                        }
-                    }
-                }
-            }
-        }
-        dialog.show()
     }
 
     override fun onDestroyView() {

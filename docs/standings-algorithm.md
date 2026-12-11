@@ -28,7 +28,7 @@ Dla każdego zakwalifikowanego meczu:
 - `goalsFor += własne bramki`, `goalsAgainst += bramki przeciwnika`, `played += 1`,
 - **Zwycięstwo** (`homeScore > awayScore` lub `awayScore > homeScore`): zwycięzca `+3 pkt` (`wins += 1`), przegrany `+0 pkt` (`losses += 1`),
 - **Remis** (`homeScore == awayScore`): obie drużyny `+1 pkt` (`draws += 1`),
-- **Bilans bramkowy:** `goalDifference = goalsFor - goalsAgainst`.
+- **Bilans bramkowy:** `goalDifference = goalsFor - goalsAgainst`. Bramki zdobyte, stracone, bilans i punkty mają typ Long. Pojedynczy wynik pozostaje nieujemną liczbą z zakresu Int.
 
 ---
 

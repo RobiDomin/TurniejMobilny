@@ -16,7 +16,6 @@ interface TournamentRepository {
     fun observeMatchesWithTeams(): Flow<List<MatchWithTeams>>
     fun observeMatchWithTeams(matchId: Long): Flow<MatchWithTeams?>
     fun observeStandings(): Flow<List<StandingsRow>>
-    fun observeHasAnyData(): Flow<Boolean>
 
     suspend fun createTournament(
         name: String,
@@ -35,7 +34,7 @@ interface TournamentRepository {
     suspend fun addTeam(name: String): OperationResult<Team>
     suspend fun updateTeam(teamId: Long, name: String): OperationResult<Team>
     suspend fun getMatchCountForTeam(teamId: Long): Int
-    suspend fun deleteTeam(teamId: Long): OperationResult<Unit>
+    suspend fun deleteTeam(teamId: Long, expectedMatchCount: Int? = null): OperationResult<Unit>
 
     suspend fun addMatch(
         homeTeamId: Long,
@@ -64,5 +63,5 @@ interface TournamentRepository {
     suspend fun exportBackupJson(): OperationResult<String>
     suspend fun validateBackupJson(json: String): OperationResult<TournamentBackup>
     suspend fun importBackup(backup: TournamentBackup): OperationResult<Unit>
-    suspend fun loadDemoData(): OperationResult<Unit>
+    suspend fun loadDemoData(replaceExisting: Boolean = false): OperationResult<Unit>
 }

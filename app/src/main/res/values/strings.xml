@@ -159,4 +159,5 @@
     <string name="cd_trophy_icon">Ikona lidera</string>
     <string name="cd_calendar_icon">Ikona terminu</string>
     <string name="cd_pitch_icon">Ikona boiska</string>
+    <string name="match_form_invalid_local_time">Wybrana godzina nie występuje tego dnia w bieżącej strefie czasowej.</string>
 </resources>

@@ -3,7 +3,7 @@
 ## 1. Wymagania środowiskowe
 
 - **System operacyjny:** Windows 10/11, macOS lub Linux
-- **Android Studio:** wersja obsługująca Android Gradle Plugin `9.5.3` i Gradle `9.6.0` (np. Panda / Narwhal / 2026+)
+- **Android Studio:** wersja obsługująca Android Gradle Plugin `9.5.3` i Gradle `9.6.0`
 - **JDK dla Gradle:** Java 21 (skonfigurowana przenośnie w `gradle/gradle-daemon-jvm.properties` jako `toolchainVersion=21`)
 - **Android SDK:** platforma `android-37.0` (`compileSdk = 37`, `targetSdk = 37`, `minSdk = 26`)
 - **Urządzenie lub emulator:** Android 8.0 (API 26) lub nowszy
@@ -12,7 +12,7 @@
 
 ## 2. Otwarcie i uruchomienie w Android Studio
 
-1. Otwórz katalog `G:\TurniejMobilny` w Android Studio (`File -> Open`).
+1. Otwórz katalog główny projektu w Android Studio (`File -> Open`).
 2. Odczekaj na zakończenie synchronizacji Gradle (*Gradle Sync*).
 3. Wybierz konfigurację uruchomieniową `app` oraz docelowe urządzenie fizyczne lub emulator (np. `Medium_Phone_API_37.0`).
 4. Kliknij **Run** (`Shift+F10`).
@@ -21,7 +21,7 @@
 
 ## 3. Budowanie i testowanie z wiersza poleceń (Windows PowerShell)
 
-Przejdź do katalogu projektu `G:\TurniejMobilny`:
+Uruchom polecenia z katalogu głównego projektu.
 
 - **Zbudowanie APK debug:**
   ```powershell
@@ -45,7 +45,7 @@ Przejdź do katalogu projektu `G:\TurniejMobilny`:
   .\gradlew.bat connectedDebugAndroidTest --console=plain
   ```
 
-### Uwaga dot. skanowania SSL na systemie Windows (np. Norton Antivirus)
+### Magazyn zaufanych certyfikatów Windows
 Jeżeli podczas pierwszego pobierania zależności Gradle pojawi się błąd `PKIX path building failed` dla serwerów Maven/Google, przekaż parametr korzystający z systemowego magazynu certyfikatów Windows:
 ```powershell
 .\gradlew.bat assembleDebug "-Djavax.net.ssl.trustStoreType=WINDOWS-ROOT" --console=plain

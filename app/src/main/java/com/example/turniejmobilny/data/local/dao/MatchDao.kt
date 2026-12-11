@@ -46,6 +46,4 @@ interface MatchDao {
     @Query("DELETE FROM matches WHERE id = :matchId")
     suspend fun deleteById(matchId: Long)
 
-    @Query("DELETE FROM matches")
-    suspend fun deleteAll()
 }

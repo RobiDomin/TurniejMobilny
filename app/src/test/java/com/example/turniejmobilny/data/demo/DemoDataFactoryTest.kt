@@ -48,8 +48,8 @@ class DemoDataFactoryTest {
         val standings = StandingsCalculator().calculate(dataset.teams, dataset.matches)
         assertEquals(4, standings.size)
         assertEquals("FC Tychy", standings[0].teamName)
-        assertEquals(6, standings[0].points)
+        assertEquals(6L, standings[0].points)
         assertEquals("United", standings[1].teamName)
-        assertEquals(4, standings[1].points)
+        assertEquals(4L, standings[1].points)
     }
 }

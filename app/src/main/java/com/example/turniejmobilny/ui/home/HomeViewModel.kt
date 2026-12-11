@@ -61,27 +61,6 @@ class HomeViewModel(
         initialValue = HomeUiState()
     )
 
-    fun createTournament(
-        name: String,
-        discipline: String,
-        dateIso: String,
-        durationMinutes: Int,
-        onCompleted: (OperationResult<Tournament>) -> Unit
-    ) {
-        viewModelScope.launch {
-            val result = repository.createTournament(
-                name = name,
-                discipline = discipline,
-                dateIso = dateIso,
-                matchDurationMinutes = durationMinutes
-            )
-            onCompleted(result)
-            if (result is OperationResult.Success) {
-                _events.emit(HomeEvent.ShowMessage("Utworzono turniej „${result.data.name}”."))
-            }
-        }
-    }
-
     fun loadDemoData() {
         viewModelScope.launch {
             when (val result = repository.loadDemoData()) {

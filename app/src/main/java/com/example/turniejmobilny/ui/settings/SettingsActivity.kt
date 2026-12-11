@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -14,16 +15,17 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.turniejmobilny.R
 import com.example.turniejmobilny.TurniejMobilnyApp
-import com.example.turniejmobilny.backup.TournamentBackup
 import com.example.turniejmobilny.data.preferences.ThemeMode
 import com.example.turniejmobilny.databinding.ActivitySettingsBinding
-import com.example.turniejmobilny.domain.model.OperationResult
+import com.example.turniejmobilny.domain.validation.TournamentValidator
 import com.example.turniejmobilny.util.simpleFactory
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 
 class SettingsActivity : AppCompatActivity() {
@@ -31,6 +33,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySettingsBinding
     private var lastLoadedTournamentId: Long? = null
     private var isUpdatingThemeToggle = false
+    private var overwriteDialog: AlertDialog? = null
 
     private val viewModel: SettingsViewModel by viewModels {
         val container = (application as TurniejMobilnyApp).container
@@ -43,63 +46,47 @@ class SettingsActivity : AppCompatActivity() {
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
         if (uri == null) return@registerForActivityResult
-        lifecycleScope.launch {
-            when (val jsonResult = viewModel.generateBackupJson()) {
-                is OperationResult.Error -> {
-                    showErrorDialog(getString(R.string.error_generic_title), jsonResult.message)
-                }
-                is OperationResult.Success -> {
-                    try {
-                        contentResolver.openOutputStream(uri)?.use { stream ->
-                            stream.write(jsonResult.data.toByteArray(Charsets.UTF_8))
-                        } ?: throw IllegalStateException("Brak dostępu do strumienia zapisu.")
-                        Snackbar.make(binding.root, R.string.settings_export_success, Snackbar.LENGTH_SHORT).show()
-                    } catch (_: Exception) {
-                        showErrorDialog(
-                            getString(R.string.error_generic_title),
-                            getString(R.string.settings_file_write_error)
-                        )
-                    }
-                }
-            }
-        }
+        val resolver = applicationContext.contentResolver
+        viewModel.exportBackup { resolver.openOutputStream(uri, "wt") }
     }
 
     private val openBackupLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri == null) return@registerForActivityResult
-        try {
-            val content = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use {
-                it.readText()
-            } ?: throw IllegalStateException("Brak dostępu do strumienia odczytu.")
-            viewModel.processImportedJson(content)
-        } catch (_: Exception) {
-            showErrorDialog(
-                getString(R.string.settings_import_error_title),
-                getString(R.string.settings_file_read_error)
-            )
-        }
+        val resolver = applicationContext.contentResolver
+        viewModel.readBackup { resolver.openInputStream(uri) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        lastLoadedTournamentId = savedInstanceState?.getLong(KEY_FORM_TOURNAMENT_ID)?.takeIf { it > 0L }
 
         applyWindowInsets()
         setupToolbar()
         setupInteractions()
+        @Suppress("UNCHECKED_CAST")
+        (supportFragmentManager.findFragmentByTag(DATE_PICKER_TAG) as? MaterialDatePicker<Long>)
+            ?.let(::bindDatePicker)
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    viewModel.uiState.collect { renderState(it) }
+                    combine(viewModel.uiState, viewModel.busy) { state, busy -> state to busy }
+                        .collect { (state, busy) -> renderState(state, busy) }
+                }
+                launch {
+                    viewModel.pendingOverwrite.collect { showOverwriteConfirmation(it) }
                 }
                 launch {
                     viewModel.events.collect { handleEvent(it) }
                 }
             }
+        }
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_EXPORT_BACKUP, false)) {
+            createBackupLauncher.launch(BACKUP_FILENAME)
         }
     }
 
@@ -108,7 +95,8 @@ class SettingsActivity : AppCompatActivity() {
             val bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.settingsRoot.updatePadding(left = bars.left, right = bars.right)
             binding.appBarLayout.updatePadding(top = bars.top)
-            binding.settingsScroll.updatePadding(bottom = bars.bottom)
+            val bottom = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()).bottom
+            binding.settingsScroll.updatePadding(bottom = bottom)
             WindowInsetsCompat.CONSUMED
         }
     }
@@ -121,14 +109,14 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun setupInteractions() {
         binding.etTournamentDate.setOnClickListener {
+            val date = binding.etTournamentDate.text.toString().trim()
+                .takeIf(TournamentValidator::isValidIsoDate)?.let(LocalDate::parse) ?: LocalDate.now()
             val picker = MaterialDatePicker.Builder.datePicker()
                 .setTitleText(getString(R.string.match_form_pick_date))
+                .setSelection(date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
                 .build()
-            picker.addOnPositiveButtonClickListener { millis ->
-                val date = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
-                binding.etTournamentDate.setText(date.toString())
-            }
-            picker.show(supportFragmentManager, "settings_date_picker")
+            bindDatePicker(picker)
+            picker.showNow(supportFragmentManager, DATE_PICKER_TAG)
         }
 
         binding.btnSaveTournament.setOnClickListener {
@@ -153,7 +141,7 @@ class SettingsActivity : AppCompatActivity() {
             if (viewModel.uiState.value.tournament == null) {
                 Snackbar.make(binding.root, R.string.error_no_data_to_share, Snackbar.LENGTH_SHORT).show()
             } else {
-                createBackupLauncher.launch("turniej_mobilny_backup.json")
+                createBackupLauncher.launch(BACKUP_FILENAME)
             }
         }
 
@@ -166,12 +154,23 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnLoadDemo.setOnClickListener { viewModel.requestLoadDemoData() }
     }
 
-    private fun renderState(state: SettingsUiState) {
+    private fun bindDatePicker(picker: MaterialDatePicker<Long>) {
+        picker.clearOnPositiveButtonClickListeners()
+        picker.addOnPositiveButtonClickListener { millis ->
+            val date = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+            binding.etTournamentDate.setText(date.toString())
+        }
+    }
+
+    private fun renderState(state: SettingsUiState, busy: Boolean) {
         val tournament = state.tournament
         val hasTournament = tournament != null
         binding.tvNoTournamentHint.isVisible = !hasTournament
         binding.layoutTournamentFields.isVisible = hasTournament
-        binding.btnExportJson.isEnabled = hasTournament
+        binding.btnExportJson.isEnabled = hasTournament && !busy
+        binding.btnImportJson.isEnabled = !busy
+        binding.btnLoadDemo.isEnabled = !busy
+        binding.btnSaveTournament.isEnabled = hasTournament && !busy
         binding.btnShareStandings.isEnabled = hasTournament
         binding.btnShareSchedule.isEnabled = hasTournament
 
@@ -205,10 +204,6 @@ class SettingsActivity : AppCompatActivity() {
                 Snackbar.make(binding.root, event.message, Snackbar.LENGTH_SHORT).show()
             is SettingsEvent.ShowErrorDialog ->
                 showErrorDialog(event.title, event.message)
-            SettingsEvent.ConfirmOverwriteWithDemo ->
-                confirmOverwriteDemo()
-            is SettingsEvent.ConfirmOverwriteWithBackup ->
-                confirmOverwriteBackup(event.backup)
             is SettingsEvent.ShareText -> {
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
@@ -220,34 +215,39 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun confirmOverwriteDemo() {
-        MaterialAlertDialogBuilder(this)
+    private fun showOverwriteConfirmation(pending: PendingOverwrite?) {
+        if (pending == null) {
+            overwriteDialog?.dismiss()
+            overwriteDialog = null
+            return
+        }
+        if (overwriteDialog?.isShowing == true) return
+        val message = when (pending) {
+            PendingOverwrite.Demo -> getString(R.string.settings_overwrite_demo_message)
+            is PendingOverwrite.Backup -> getString(
+                R.string.settings_overwrite_import_message,
+                pending.data.tournament.name,
+                pending.data.teams.size,
+                pending.data.matches.size
+            )
+        }
+        overwriteDialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.settings_overwrite_title)
-            .setMessage(R.string.settings_overwrite_demo_message)
-            .setPositiveButton(R.string.action_confirm) { _, _ ->
-                lastLoadedTournamentId = null
-                viewModel.confirmLoadDemoData()
-            }
-            .setNegativeButton(R.string.action_cancel, null)
+            .setMessage(message)
+            .setPositiveButton(R.string.action_confirm) { _, _ -> viewModel.finishOverwrite(true) }
+            .setNegativeButton(R.string.action_cancel) { _, _ -> viewModel.finishOverwrite(false) }
+            .setOnCancelListener { viewModel.finishOverwrite(false) }
             .show()
     }
 
-    private fun confirmOverwriteBackup(backup: TournamentBackup) {
-        val message = getString(
-            R.string.settings_overwrite_import_message,
-            backup.tournament.name,
-            backup.teams.size,
-            backup.matches.size
-        )
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.settings_overwrite_title)
-            .setMessage(message)
-            .setPositiveButton(R.string.action_confirm) { _, _ ->
-                lastLoadedTournamentId = null
-                viewModel.confirmImportBackup(backup)
-            }
-            .setNegativeButton(R.string.action_cancel, null)
-            .show()
+    override fun onSaveInstanceState(outState: Bundle) {
+        lastLoadedTournamentId?.let { outState.putLong(KEY_FORM_TOURNAMENT_ID, it) }
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onDestroy() {
+        overwriteDialog?.dismiss()
+        super.onDestroy()
     }
 
     private fun showErrorDialog(title: String, message: String) {
@@ -256,5 +256,11 @@ class SettingsActivity : AppCompatActivity() {
             .setMessage(message)
             .setPositiveButton(android.R.string.ok, null)
             .show()
+    }
+    companion object {
+        const val EXTRA_EXPORT_BACKUP = "extra_export_backup"
+        private const val BACKUP_FILENAME = "turniej_mobilny_backup.json"
+        private const val KEY_FORM_TOURNAMENT_ID = "form_tournament_id"
+        private const val DATE_PICKER_TAG = "settings_date_picker"
     }
 }

@@ -56,6 +56,38 @@ class BackupValidatorTest {
     }
 
     @Test
+    fun `rejects comments in an otherwise valid document`() {
+        val json = BackupJsonSerializer.serialize(validBackup())
+        assertTrue(BackupJsonSerializer.deserialize("/* komentarz */$json") is BackupParseResult.Error)
+        assertTrue(BackupJsonSerializer.deserialize("$json false") is BackupParseResult.Error)
+    }
+
+    @Test
+    fun `rejects wrong value types null required fields and out of range values`() {
+        val json = BackupJsonSerializer.serialize(validBackup())
+        val invalidDocuments = listOf(
+            json.replace("\"schemaVersion\": 1", "\"schemaVersion\": \"1\""),
+            json.replace("\"schemaVersion\": 1", "\"schemaVersion\": null"),
+            json.replace("\"schemaVersion\": 1", "\"schemaVersion\": 2147483648"),
+            json.replace("\"schemaVersion\": 1", "\"schemaVersion\": 1.5"),
+            json.replace("\"PLAYED\"", "\"UNKNOWN\""),
+            json.replace("\"id\": 1,", "\"id\": 9223372036854775808,")
+        )
+        invalidDocuments.forEach { assertTrue(BackupJsonSerializer.deserialize(it) is BackupParseResult.Error) }
+    }
+
+    @Test
+    fun `rejects duplicate ids and conflicting fixtures`() {
+        val original = validBackup()
+        val first = original.matches.first()
+        val another = original.matches.first { it.id != first.id }
+        assertTrue(BackupValidator.validate(original.copy(teams = original.teams + original.teams.first())) is ValidationResult.Invalid)
+        assertTrue(BackupValidator.validate(original.copy(matches = original.matches + first)) is ValidationResult.Invalid)
+        val conflict = another.copy(startTimeEpochMillis = first.startTimeEpochMillis, pitch = first.pitch)
+        assertTrue(BackupValidator.validate(original.copy(matches = listOf(first, conflict))) is ValidationResult.Invalid)
+    }
+
+    @Test
     fun `rejects unsupported schema version`() {
         val bad = validBackup().copy(schemaVersion = 99)
         assertTrue(BackupValidator.validate(bad) is ValidationResult.Invalid)

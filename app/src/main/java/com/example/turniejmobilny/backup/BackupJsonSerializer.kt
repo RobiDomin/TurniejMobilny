@@ -5,7 +5,7 @@ import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
-import com.google.gson.JsonParser
+import com.google.gson.Strictness
 import com.google.gson.JsonSyntaxException
 
 sealed class BackupParseResult {
@@ -15,6 +15,7 @@ sealed class BackupParseResult {
 
 object BackupJsonSerializer {
     private val gson: Gson = GsonBuilder()
+        .setStrictness(Strictness.STRICT)
         .serializeNulls()
         .setPrettyPrinting()
         .create()
@@ -26,13 +27,13 @@ object BackupJsonSerializer {
             return BackupParseResult.Error("Plik kopii zapasowej jest pusty.")
         }
 
-        val rootElement: JsonElement = try {
-            JsonParser.parseString(json)
+        val rootElement: JsonElement? = try {
+            gson.fromJson(json, JsonElement::class.java)
         } catch (_: JsonSyntaxException) {
             return BackupParseResult.Error("Plik nie zawiera poprawnego formatu JSON.")
         }
 
-        if (!rootElement.isJsonObject) {
+        if (rootElement == null || !rootElement.isJsonObject) {
             return BackupParseResult.Error("Niepoprawna struktura główna pliku JSON.")
         }
 

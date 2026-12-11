@@ -34,7 +34,7 @@
     <color name="status_played_text">#0D5E26</color>
     <color name="status_scheduled_bg">#E3EAEE</color>
     <color name="status_scheduled_text">#2B3E47</color>
-    <color name="leader_gold">#D99B00</color>
+    <color name="leader_gold">#805B00</color>
     <color name="leader_card_bg">#ECF7EE</color>
     <color name="leader_card_stroke">#66BB6A</color>
     <color name="table_header_bg">#E8EFEA</color>

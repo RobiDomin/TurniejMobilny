@@ -1,6 +1,5 @@
 package com.example.turniejmobilny.ui.teams
 
-import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -14,9 +13,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.turniejmobilny.R
 import com.example.turniejmobilny.TurniejMobilnyApp
-import com.example.turniejmobilny.databinding.DialogTeamFormBinding
 import com.example.turniejmobilny.databinding.FragmentTeamsBinding
-import com.example.turniejmobilny.domain.model.OperationResult
 import com.example.turniejmobilny.domain.model.Team
 import com.example.turniejmobilny.util.simpleFactory
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -104,44 +101,10 @@ class TeamsFragment : Fragment() {
     }
 
     private fun showTeamDialog(existingTeam: Team?) {
-        val dialogBinding = DialogTeamFormBinding.inflate(layoutInflater)
-        if (existingTeam != null) {
-            dialogBinding.etTeamName.setText(existingTeam.name)
-            dialogBinding.etTeamName.setSelection(existingTeam.name.length)
+        if (childFragmentManager.findFragmentByTag(TeamFormDialogFragment.TAG) == null) {
+            TeamFormDialogFragment.newInstance(existingTeam)
+                .showNow(childFragmentManager, TeamFormDialogFragment.TAG)
         }
-
-        val titleRes = if (existingTeam == null) R.string.teams_add_title else R.string.teams_edit_title
-        val positiveRes = if (existingTeam == null) R.string.action_create else R.string.action_save
-
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(titleRes)
-            .setView(dialogBinding.root)
-            .setPositiveButton(positiveRes, null)
-            .setNegativeButton(R.string.action_cancel, null)
-            .create()
-
-        dialog.setOnShowListener {
-            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
-                dialogBinding.tilTeamName.error = null
-                val name = dialogBinding.etTeamName.text?.toString().orEmpty()
-                if (existingTeam == null) {
-                    viewModel.addTeam(name) { result ->
-                        when (result) {
-                            is OperationResult.Success -> dialog.dismiss()
-                            is OperationResult.Error -> dialogBinding.tilTeamName.error = result.message
-                        }
-                    }
-                } else {
-                    viewModel.updateTeam(existingTeam.id, name) { result ->
-                        when (result) {
-                            is OperationResult.Success -> dialog.dismiss()
-                            is OperationResult.Error -> dialogBinding.tilTeamName.error = result.message
-                        }
-                    }
-                }
-            }
-        }
-        dialog.show()
     }
 
     private fun showDeleteConfirmation(team: Team, matchCount: Int) {
@@ -155,7 +118,7 @@ class TeamsFragment : Fragment() {
             .setTitle(R.string.teams_delete_title)
             .setMessage(message)
             .setPositiveButton(R.string.action_delete) { _, _ ->
-                viewModel.confirmDeleteTeam(team)
+                viewModel.confirmDeleteTeam(team, matchCount)
             }
             .setNegativeButton(R.string.action_cancel, null)
             .show()
@@ -163,6 +126,7 @@ class TeamsFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        binding.rvTeams.adapter = null
         _binding = null
     }
 }

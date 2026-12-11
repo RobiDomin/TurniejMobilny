@@ -28,12 +28,49 @@ object MatchValidator {
         matchDurationMinutes: Int,
         excludeMatchId: Long? = null
     ): ValidationResult {
+        val durationMillis = matchDurationMinutes * MILLIS_PER_MINUTE
+        val validation = validateFixture(
+            candidate, teams.associateBy { it.id }, matchDurationMinutes, durationMillis
+        )
+        if (validation is ValidationResult.Invalid) return validation
+
+        val candidateStart = candidate.startTimeEpochMillis
+        val candidateEnd = candidateStart + durationMillis
+        val candidatePair = unorderedPair(candidate.homeTeamId, candidate.awayTeamId)
+        val normalizedCandidatePitch = normalizePitch(candidate.pitch)
+
+        for (existing in existingMatches) {
+            if (existing.id == excludeMatchId || existing.tournamentId != candidate.tournamentId) continue
+            if (unorderedPair(existing.homeTeamId, existing.awayTeamId) == candidatePair) return duplicatePair()
+
+            val existingStart = existing.startTimeEpochMillis
+            val existingEnd = existingStart.coerceAtMost(Long.MAX_VALUE - durationMillis) + durationMillis
+            if (!intervalsOverlap(candidateStart, candidateEnd, existingStart, existingEnd)) continue
+
+            if (normalizePitch(existing.pitch) == normalizedCandidatePitch) {
+                return pitchConflict(existing.pitch, matchDurationMinutes)
+            }
+            if (existing.homeTeamId in candidatePair || existing.awayTeamId in candidatePair) {
+                return teamConflict()
+            }
+        }
+
+        return ValidationResult.Valid
+    }
+
+    private fun validateFixture(
+        candidate: Match,
+        teams: Map<Long, Team>,
+        matchDurationMinutes: Int,
+        durationMillis: Long
+    ): ValidationResult {
         if (candidate.homeTeamId == candidate.awayTeamId) {
             return ValidationResult.Invalid("Drużyna nie może rozegrać meczu z samą sobą.")
         }
 
-        val teamIds = teams.map { it.id }.toSet()
-        if (candidate.homeTeamId !in teamIds || candidate.awayTeamId !in teamIds) {
+        if (teams[candidate.homeTeamId]?.tournamentId != candidate.tournamentId ||
+            teams[candidate.awayTeamId]?.tournamentId != candidate.tournamentId
+        ) {
             return ValidationResult.Invalid("Obie drużyny muszą należeć do aktywnego turnieju.")
         }
 
@@ -45,66 +82,38 @@ object MatchValidator {
             return ValidationResult.Invalid("Nazwa boiska może mieć maksymalnie $MAX_PITCH_LENGTH znaków.")
         }
 
-        if (candidate.startTimeEpochMillis <= 0L) {
-            return ValidationResult.Invalid("Wybierz poprawną datę i godzinę spotkania.")
-        }
-
         if (matchDurationMinutes !in TournamentValidator.MIN_MATCH_DURATION_MINUTES..TournamentValidator.MAX_MATCH_DURATION_MINUTES) {
             return ValidationResult.Invalid("Niepoprawny czas trwania meczu w ustawieniach turnieju.")
         }
+        if (candidate.startTimeEpochMillis !in 1L..(Long.MAX_VALUE - durationMillis)) {
+            return ValidationResult.Invalid("Wybierz poprawną datę i godzinę spotkania.")
+        }
 
-        val statusValidation = validateResultValues(
+        return validateResultValues(
             homeTeamId = candidate.homeTeamId,
             awayTeamId = candidate.awayTeamId,
             status = candidate.status,
             homeScore = candidate.homeScore,
             awayScore = candidate.awayScore
         )
-        if (statusValidation is ValidationResult.Invalid) {
-            return statusValidation
-        }
-
-        val durationMillis = matchDurationMinutes * MILLIS_PER_MINUTE
-        val candidateStart = candidate.startTimeEpochMillis
-        val candidateEnd = candidateStart + durationMillis
-        val candidatePair = unorderedPair(candidate.homeTeamId, candidate.awayTeamId)
-        val normalizedCandidatePitch = trimmedPitch.lowercase(polishLocale)
-
-        for (existing in existingMatches) {
-            if (excludeMatchId != null && existing.id == excludeMatchId) continue
-
-            if (unorderedPair(existing.homeTeamId, existing.awayTeamId) == candidatePair) {
-                return ValidationResult.Invalid(
-                    "Te dwie drużyny mają już zaplanowany lub rozegrany mecz w tym turnieju."
-                )
-            }
-
-            val existingStart = existing.startTimeEpochMillis
-            val existingEnd = existingStart + durationMillis
-            if (!intervalsOverlap(candidateStart, candidateEnd, existingStart, existingEnd)) {
-                continue
-            }
-
-            val normalizedExistingPitch = existing.pitch.trim().lowercase(polishLocale)
-            if (normalizedExistingPitch == normalizedCandidatePitch) {
-                return ValidationResult.Invalid(
-                    "Konflikt boiska: na boisku „${existing.pitch.trim()}” w tym przedziale czasowym ($matchDurationMinutes min) odbywa się już inny mecz."
-                )
-            }
-
-            val sharesTeam = existing.homeTeamId == candidate.homeTeamId ||
-                existing.homeTeamId == candidate.awayTeamId ||
-                existing.awayTeamId == candidate.homeTeamId ||
-                existing.awayTeamId == candidate.awayTeamId
-            if (sharesTeam) {
-                return ValidationResult.Invalid(
-                    "Konflikt czasowy drużyny: jedna z drużyn ma już zaplanowane inne spotkanie w tym czasie."
-                )
-            }
-        }
-
-        return ValidationResult.Valid
     }
+
+    private operator fun Pair<Long, Long>.contains(teamId: Long): Boolean =
+        teamId == first || teamId == second
+
+    private fun normalizePitch(pitch: String): String = pitch.trim().lowercase(polishLocale)
+
+    private fun duplicatePair() = ValidationResult.Invalid(
+        "Te dwie drużyny mają już zaplanowany lub rozegrany mecz w tym turnieju."
+    )
+
+    private fun pitchConflict(pitch: String, duration: Int) = ValidationResult.Invalid(
+        "Konflikt boiska: na boisku „${pitch.trim()}” w tym przedziale czasowym ($duration min) odbywa się już inny mecz."
+    )
+
+    private fun teamConflict() = ValidationResult.Invalid(
+        "Konflikt czasowy drużyny: jedna z drużyn ma już zaplanowane inne spotkanie w tym czasie."
+    )
 
     fun validateResultValues(
         homeTeamId: Long,
@@ -142,19 +151,28 @@ object MatchValidator {
         matches: List<Match>,
         matchDurationMinutes: Int
     ): ValidationResult {
-        val checked = mutableListOf<Match>()
-        for (match in matches) {
-            val result = validateMatch(
-                candidate = match,
-                teams = teams,
-                existingMatches = checked,
-                matchDurationMinutes = matchDurationMinutes,
-                excludeMatchId = null
-            )
-            if (result is ValidationResult.Invalid) {
-                return result
-            }
-            checked.add(match)
+        val teamsById = teams.associateBy { it.id }
+        val durationMillis = matchDurationMinutes * MILLIS_PER_MINUTE
+        val pairs = mutableSetOf<Pair<Long, Long>>()
+        val endsByPitch = mutableMapOf<Pair<Long, String>, Long>()
+        val endsByTeam = mutableMapOf<Long, Long>()
+        for (match in matches.sortedBy { it.startTimeEpochMillis }) {
+            val result = validateFixture(match, teamsById, matchDurationMinutes, durationMillis)
+            if (result is ValidationResult.Invalid) return result
+            if (!pairs.add(unorderedPair(match.homeTeamId, match.awayTeamId))) return duplicatePair()
+
+            val pitch = match.tournamentId to normalizePitch(match.pitch)
+            val start = match.startTimeEpochMillis
+            val end = start + durationMillis
+            // Mecze są uporządkowane według początku i mają jednakową długość.
+            if (start < endsByPitch.getOrDefault(pitch, 0L)) return pitchConflict(match.pitch, matchDurationMinutes)
+            if (start < endsByTeam.getOrDefault(match.homeTeamId, 0L) ||
+                start < endsByTeam.getOrDefault(match.awayTeamId, 0L)
+            ) return teamConflict()
+
+            endsByPitch[pitch] = end
+            endsByTeam[match.homeTeamId] = end
+            endsByTeam[match.awayTeamId] = end
         }
         return ValidationResult.Valid
     }

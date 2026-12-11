@@ -9,10 +9,6 @@ import java.util.Locale
 
 class StandingsCalculator {
 
-    private val polishCollator: Collator = Collator.getInstance(Locale.forLanguageTag("pl-PL")).apply {
-        strength = Collator.SECONDARY
-    }
-
     fun calculate(teams: List<Team>, matches: List<Match>): List<StandingsRow> {
         if (teams.isEmpty()) return emptyList()
 
@@ -60,7 +56,10 @@ class StandingsCalculator {
             }
         }
 
-        val sorted = statsByTeamId.values.sortedWith { a, b ->
+        val polishCollator = Collator.getInstance(Locale.forLanguageTag("pl-PL")).apply {
+            strength = Collator.SECONDARY
+        }
+        val sorted = statsByTeamId.values.sortedWith(
             compareByDescending<MutableTeamStats> { it.points }
                 .thenByDescending { it.goalDifference }
                 .thenByDescending { it.goalsFor }
@@ -68,8 +67,7 @@ class StandingsCalculator {
                     polishCollator.compare(left.teamName, right.teamName)
                 }
                 .thenBy { it.teamId }
-                .compare(a, b)
-        }
+        )
 
         return sorted.mapIndexed { index, stats ->
             StandingsRow(
@@ -95,11 +93,11 @@ class StandingsCalculator {
         var wins: Int = 0,
         var draws: Int = 0,
         var losses: Int = 0,
-        var goalsFor: Int = 0,
-        var goalsAgainst: Int = 0,
-        var points: Int = 0
+        var goalsFor: Long = 0,
+        var goalsAgainst: Long = 0,
+        var points: Long = 0
     ) {
-        val goalDifference: Int
+        val goalDifference: Long
             get() = goalsFor - goalsAgainst
     }
 

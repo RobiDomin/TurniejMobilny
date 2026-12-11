@@ -4,7 +4,7 @@
 flowchart TB
     subgraph UI["Warstwa prezentacji (Views, XML, ViewBinding)"]
         Act["MainActivity / MatchDetailActivity / SettingsActivity"]
-        Frag["HomeFragment / TeamsFragment / ScheduleFragment / StandingsFragment"]
+        Frag["HomeFragment / TeamsFragment / ScheduleFragment / StandingsFragment / dialogi formularzy"]
     end
 
     subgraph VM["Warstwa ViewModel (StateFlow / SharedFlow / SavedStateHandle)"]
@@ -14,7 +14,7 @@ flowchart TB
     subgraph Domain["Warstwa logiki biznesowej (Czysty Kotlin, bez Android SDK)"]
         Calc["StandingsCalculator"]
         Val["TournamentValidator / TeamValidator / MatchValidator / ScoreParser"]
-        Bkp["BackupJsonSerializer / BackupValidator"]
+        Bkp["BackupFile / BackupJsonSerializer / BackupValidator"]
     end
 
     subgraph Data["Warstwa danych"]
@@ -27,7 +27,8 @@ flowchart TB
     Act --> Frag
     Frag --> VMs
     Act --> VMs
-    VMs --> Repo
+    VMs --> Interface["TournamentRepository"]
+    Repo -->|implementuje| Interface
     VMs --> Prefs
     Repo --> DB
     Repo --> Calc

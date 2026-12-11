@@ -38,10 +38,10 @@ classDiagram
         +Int wins
         +Int draws
         +Int losses
-        +Int goalsFor
-        +Int goalsAgainst
-        +Int goalDifference
-        +Int points
+        +Long goalsFor
+        +Long goalsAgainst
+        +Long goalDifference
+        +Long points
     }
 
     class StandingsCalculator {
@@ -76,6 +76,9 @@ classDiagram
     }
 
     class MainActivity
+    class SettingsActivity
+    class ScheduleFragment
+    class MatchDetailActivity
     class HomeViewModel
     class TeamsViewModel
     class ScheduleViewModel
@@ -85,7 +88,8 @@ classDiagram
 
     Tournament "1" --> "*" Team : contains
     Tournament "1" --> "*" Match : schedules
-    Team "2" -- "*" Match : participates
+    Team "1" -- "0..*" Match : gospodarz
+    Team "1" -- "0..*" Match : gość
     TournamentRepository <|.. TournamentRepositoryImpl
     TournamentRepositoryImpl --> StandingsCalculator
     TournamentRepositoryImpl --> MatchValidator

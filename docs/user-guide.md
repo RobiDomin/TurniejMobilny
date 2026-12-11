@@ -33,7 +33,7 @@ Po utworzeniu turnieju ekran **Start** prezentuje kartę turnieju, liczbę druż
 ## 4. Szczegóły meczu i wprowadzanie wyników
 
 Kliknięcie karty meczu (w **Terminarzu** lub na ekranie **Start**) otwiera ekran **Szczegóły meczu**:
-- **Edytuj dane spotkania** – zmiana drużyn, terminu lub boiska z ponownym sprawdzeniem konfliktów.
+- **Edytuj dane spotkania** – zmiana drużyn, terminu lub boiska z ponownym sprawdzeniem konfliktów. Aby zmienić strony rozegranego meczu, najpierw cofnij status do zaplanowanego.
 - **Status i wynik spotkania:**
   - Dla statusu **Zaplanowany** pola bramek są zablokowane.
   - Przełącz na **Rozegrany**, wpisz nieujemne liczby całkowite bramek obu drużyn i naciśnij **Zapisz wynik i status**.
@@ -43,7 +43,7 @@ Kliknięcie karty meczu (w **Terminarzu** lub na ekranie **Start**) otwiera ekra
 
 ## 5. Tabela ligowa (Zakładka „Tabela”)
 
-Wyświetla kartę lidera (gdy rozegrano co najmniej jedno spotkanie) oraz pełną tabelę: `#`, `Drużyna`, `M`, `W`, `R`, `P`, `BZ`, `BS`, `+/-`, `Pkt`. Na wąskich ekranach tabelę można wygodnie przewijać poziomo. Przycisk **Udostępnij tabelę** wysyła aktualną klasyfikację w formie tekstowej.
+Wyświetla kartę lidera (gdy rozegrano co najmniej jedno spotkanie) oraz pełną tabelę: `#`, `Drużyna`, `M`, `W`, `R`, `P`, `BZ`, `BS`, `+/-`, `Pkt`. Na wąskich ekranach tabelę można wygodnie przewijać poziomo. Przycisk **Udostępnij tabelę** wysyła aktualną klasyfikację w formie tekstowej. **Eksportuj dane do JSON** otwiera selektor pliku dla kopii całego turnieju.
 
 ---
 
@@ -51,4 +51,4 @@ Wyświetla kartę lidera (gdy rozegrano co najmniej jedno spotkanie) oraz pełn�
 
 - **Dane turnieju:** edycja nazwy, dyscypliny, daty oraz domyślnego czasu trwania meczu (zmiana czasu trwania jest odrzucana, jeśli wywołałaby konflikty w istniejącym terminarzu).
 - **Wygląd aplikacji:** wybór motywu **Systemowy**, **Jasny** lub **Ciemny**.
-- **Eksport i import JSON:** zapis oraz wczytanie pełnej kopii zapasowej przez systemowy selektor plików Androida. Przed nadpisaniem danych z importu lub danych demonstracyjnych aplikacja zawsze wyświetla okno potwierdzenia, a niepoprawny plik JSON jest odrzucany bez naruszania obecnych danych.
+- **Eksport i import JSON:** zapis oraz wczytanie kopii zapasowej w UTF-8 o wielkości do 16 MiB przez systemowy selektor plików Androida. Przed nadpisaniem danych z importu lub danych demonstracyjnych aplikacja zawsze wyświetla okno potwierdzenia, a niepoprawny plik JSON jest odrzucany bez naruszania obecnych danych.

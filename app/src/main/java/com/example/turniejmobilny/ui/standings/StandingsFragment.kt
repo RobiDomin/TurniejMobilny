@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.turniejmobilny.R
 import com.example.turniejmobilny.TurniejMobilnyApp
 import com.example.turniejmobilny.databinding.FragmentStandingsBinding
+import com.example.turniejmobilny.ui.settings.SettingsActivity
 import com.example.turniejmobilny.util.simpleFactory
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
@@ -47,6 +48,11 @@ class StandingsFragment : Fragment() {
         binding.rvStandings.layoutManager = LinearLayoutManager(requireContext())
         binding.rvStandings.adapter = adapter
         binding.btnShareStandings.setOnClickListener { viewModel.shareStandings() }
+        binding.btnExportBackup.setOnClickListener {
+            startActivity(Intent(requireContext(), SettingsActivity::class.java).apply {
+                putExtra(SettingsActivity.EXTRA_EXPORT_BACKUP, true)
+            })
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -102,11 +108,12 @@ class StandingsFragment : Fragment() {
             binding.cardLeader.isVisible = false
         }
 
-        adapter.submitList(state.standings)
+        adapter.submitStandings(state.standings, binding.tableHeader)
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
+        binding.rvStandings.adapter = null
         _binding = null
     }
 }

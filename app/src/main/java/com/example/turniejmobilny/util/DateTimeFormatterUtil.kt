@@ -24,25 +24,17 @@ object DateTimeFormatterUtil {
         zoneId: ZoneId = ZoneId.systemDefault()
     ): String = Instant.ofEpochMilli(epochMillis).atZone(zoneId).format(polishDateTimeFormatter)
 
-    fun formatEpochDate(
-        epochMillis: Long,
-        zoneId: ZoneId = ZoneId.systemDefault()
-    ): String = Instant.ofEpochMilli(epochMillis).atZone(zoneId).format(polishDateFormatter)
-
-    fun formatEpochTime(
-        epochMillis: Long,
-        zoneId: ZoneId = ZoneId.systemDefault()
-    ): String = Instant.ofEpochMilli(epochMillis).atZone(zoneId).format(polishTimeFormatter)
+    fun formatLocalTime(time: LocalTime): String = time.format(polishTimeFormatter)
 
     fun combineDateAndTime(
         date: LocalDate,
-        hour: Int,
-        minute: Int,
+        time: LocalTime,
         zoneId: ZoneId = ZoneId.systemDefault()
-    ): Long = date.atTime(LocalTime.of(hour, minute))
-        .atZone(zoneId)
-        .toInstant()
-        .toEpochMilli()
+    ): Long? {
+        val local = date.atTime(time)
+        val offset = zoneId.rules.getValidOffsets(local).firstOrNull() ?: return null
+        return local.toInstant(offset).toEpochMilli()
+    }
 
     fun extractLocalDate(
         epochMillis: Long,

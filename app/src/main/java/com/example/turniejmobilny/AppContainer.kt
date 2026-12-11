@@ -7,12 +7,13 @@ import com.example.turniejmobilny.data.repository.TournamentRepository
 import com.example.turniejmobilny.data.repository.TournamentRepositoryImpl
 import com.example.turniejmobilny.domain.standings.StandingsCalculator
 
-class AppContainer(context: Context) {
+class AppContainer(
+    context: Context,
+    databaseFactory: () -> TournamentDatabase = { TournamentDatabase.getInstance(context.applicationContext) }
+) {
     private val appContext = context.applicationContext
 
-    val database: TournamentDatabase by lazy {
-        TournamentDatabase.getInstance(appContext)
-    }
+    val database: TournamentDatabase by lazy(databaseFactory)
 
     val themePreferences: ThemePreferences by lazy {
         ThemePreferences(appContext)

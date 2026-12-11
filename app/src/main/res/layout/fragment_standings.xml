@@ -135,6 +135,7 @@
 
                         <!-- Nagłówek tabeli -->
                         <LinearLayout
+                            android:id="@+id/tableHeader"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@color/table_header_bg"
@@ -232,6 +233,14 @@
                 android:layout_marginTop="14dp"
                 android:text="@string/standings_share"
                 app:icon="@drawable/ic_share_24" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnExportBackup"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_export_json"
+                app:icon="@drawable/ic_download_24" />
 
         </LinearLayout>
     </LinearLayout>

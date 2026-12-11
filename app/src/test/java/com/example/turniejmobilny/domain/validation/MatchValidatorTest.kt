@@ -20,6 +20,32 @@ class MatchValidatorTest {
     private val oneMinute = 60_000L
 
     @Test
+    fun `rejects match whose end exceeds timestamp range`() {
+        val match = Match(1L, 1L, 1L, 2L, Long.MAX_VALUE, "Boisko A", MatchStatus.SCHEDULED)
+        assertTrue(MatchValidator.validateMatch(match, teams, emptyList(), 60) is ValidationResult.Invalid)
+    }
+
+    @Test
+    fun `rejects team from another tournament even in a mixed input list`() {
+        val mixedTeams = teams.map { if (it.id == 2L) it.copy(tournamentId = 20L) else it }
+        val match = Match(1L, 1L, 1L, 2L, baseTime, "Boisko A", MatchStatus.SCHEDULED)
+        assertTrue(MatchValidator.validateMatch(match, mixedTeams, emptyList(), 60) is ValidationResult.Invalid)
+    }
+
+    @Test
+    fun `checks reverse order and midnight conflicts while allowing exact boundary and self edit`() {
+        val start = java.time.Instant.parse("2026-07-01T23:30:00Z").toEpochMilli()
+        val first = Match(1L, 1L, 1L, 2L, start, "Boisko A", MatchStatus.SCHEDULED)
+        val second = Match(2L, 1L, 3L, 4L, start + 40 * oneMinute, " boisko a ", MatchStatus.SCHEDULED)
+        assertTrue(MatchValidator.validateEntireSchedule(teams, listOf(second, first), 60) is ValidationResult.Invalid)
+        assertTrue(MatchValidator.validateEntireSchedule(teams, listOf(first.copy(id = 3L, homeTeamId = 3L, awayTeamId = 4L), first), 60) is ValidationResult.Invalid)
+        val adjacent = second.copy(startTimeEpochMillis = start + 60 * oneMinute)
+        assertTrue(MatchValidator.validateEntireSchedule(teams, listOf(adjacent, first), 60) is ValidationResult.Valid)
+        assertTrue(MatchValidator.validateMatch(first, teams, listOf(first, adjacent), 60, excludeMatchId = first.id) is ValidationResult.Valid)
+        assertTrue(MatchValidator.validateMatch(first.copy(pitch = "   "), teams, emptyList(), 60) is ValidationResult.Invalid)
+    }
+
+    @Test
     fun `rejects match of a team against itself`() {
         val match = Match(1L, 1L, 1L, 1L, baseTime, "Boisko A", MatchStatus.SCHEDULED)
         val result = MatchValidator.validateMatch(match, teams, emptyList(), 60)

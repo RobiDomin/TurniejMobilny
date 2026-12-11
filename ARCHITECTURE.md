@@ -19,13 +19,13 @@ Kluczowe zasady:
 | `domain/model` | Czyste modele domenowe: `Tournament`, `Team`, `Match`, `MatchWithTeams`, `StandingsRow`, `MatchStatus`, `MatchFilter`, `ValidationResult`, `OperationResult`. |
 | `domain/standings` | `StandingsCalculator` – deterministyczny algorytm punktacji i 5-poziomowego sortowania tabeli ligowej. |
 | `domain/validation` | `TournamentValidator`, `TeamValidator`, `MatchValidator`, `ScoreParser` – wszystkie reguły integralności turnieju i terminarza. |
-| `backup` | `BackupModels`, `BackupJsonSerializer`, `BackupValidator` – serializacja Gson i ścisła walidacja struktury kopii zapasowej JSON. |
+| `backup` | `BackupModels`, `BackupFile`, `BackupJsonSerializer`, `BackupValidator` – serializacja Gson i ścisła walidacja struktury kopii zapasowej JSON. |
 | `data/local` | Encje Room (`TournamentEntity`, `TeamEntity`, `MatchEntity`), konwertery (`Converters`), mappery (`EntityMappers`), DAO (`TournamentDao`, `TeamDao`, `MatchDao`) oraz `TournamentDatabase`. |
 | `data/preferences` | `ThemeMode`, `ThemePreferences` – utrwalanie wyboru motywu (Systemowy/Jasny/Ciemny) w `SharedPreferences`. |
 | `data/demo` | `DemoDataFactory` – generator spójnego zestawu demonstracyjnego „Puchar Miasta”. |
 | `data/repository` | `TournamentRepository`, `TournamentRepositoryImpl` – operacje transakcyjne Room (`withTransaction`), łączenie strumieni `Flow` i koordynacja walidacji. |
-| `ui/home` | `HomeFragment`, `HomeViewModel` – ekran powitalny, podsumowanie turnieju, pasek postępu, najbliższy mecz, skrócona tabela. |
-| `ui/teams` | `TeamsFragment`, `TeamsViewModel`, `TeamAdapter` – lista drużyn, dodawanie, edycja i kaskadowe usuwanie z potwierdzeniem. |
+| `ui/home` | `HomeFragment`, `HomeViewModel`, `TournamentFormDialogFragment` – ekran powitalny, podsumowanie turnieju, pasek postępu, najbliższy mecz, skrócona tabela. |
+| `ui/teams` | `TeamsFragment`, `TeamsViewModel`, `TeamAdapter`, `TeamFormDialogFragment` – lista drużyn, dodawanie, edycja i kaskadowe usuwanie z potwierdzeniem. |
 | `ui/schedule` | `ScheduleFragment`, `ScheduleViewModel`, `MatchAdapter`, `MatchFormDialogFragment` – chronologiczny terminarz, filtry i walidacja konfliktów. |
 | `ui/match` | `MatchDetailActivity`, `MatchDetailViewModel` – szczegóły spotkania, atomowe wprowadzanie i cofanie wyników, `SavedStateHandle`. |
 | `ui/standings` | `StandingsFragment`, `StandingsViewModel`, `StandingsAdapter` – karta lidera, 10-kolumnowa tabela ligowa, przewijanie poziome i udostępnianie. |
@@ -62,3 +62,5 @@ Szczegółowy diagram ERD znajduje się w [`docs/diagrams/erd.md`](docs/diagrams
 - **`teams`**: powiązana kluczem obcym `tournamentId -> tournaments(id)` (`ON DELETE CASCADE`). Unikalny indeks złożony `(tournamentId, normalizedName)` zapobiega duplikatom nazw również na poziomie SQLite.
 - **`matches`**: powiązana trzema kluczami obcymi (`tournamentId -> tournaments(id)`, `homeTeamId -> teams(id)`, `awayTeamId -> teams(id)`) z `ON DELETE CASCADE` oraz indeksami na `tournamentId`, `homeTeamId`, `awayTeamId` i `startTimeEpochMillis`.
 - Eksport schematu Room jest włączony (`app/schemas/com.example.turniejmobilny.data.local.TournamentDatabase/1.json`), bez stosowania destrukcyjnych migracji.
+
+Repozytorium sprawdza jednorundowe pary, drużyny tego samego turnieju i kolizje w transakcjach. Import oraz demo przydzielają lokalne identyfikatory i przepisują referencje z kopii bez zmiany formatu JSON v1. Storage Access Framework przekazuje dostęp do konkretnego URI. Odczyt i zapis odbywają się na dispatcherze IO, a parser sprawdza składnię JSON i limit 16 MiB w bajtach.

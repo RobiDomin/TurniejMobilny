@@ -11,6 +11,23 @@ class StandingsCalculatorTest {
     private val calculator = StandingsCalculator()
 
     @Test
+    fun `keeps totals and tie breaking correct beyond maximum single score`() {
+        val teams = (1L..4L).map { Team(it, 1L, "Drużyna $it") }
+        val matches = listOf(
+            Match(1L, 1L, 1L, 3L, 1_000L, "A", MatchStatus.PLAYED, Int.MAX_VALUE, 0),
+            Match(2L, 1L, 4L, 1L, 2_000L, "A", MatchStatus.PLAYED, 1, Int.MAX_VALUE),
+            Match(3L, 1L, 2L, 3L, 3_000L, "A", MatchStatus.PLAYED, 1, 0),
+            Match(4L, 1L, 2L, 4L, 4_000L, "A", MatchStatus.PLAYED, 1, 0)
+        )
+
+        val standings = calculator.calculate(teams, matches)
+        assertEquals(listOf(1L, 2L, 4L, 3L), standings.map { it.teamId })
+        assertEquals(4_294_967_294L, standings.first().goalsFor.toLong())
+        assertEquals(4_294_967_293L, standings.first().goalDifference.toLong())
+        assertEquals(2_147_483_648L, standings.last().goalsAgainst.toLong())
+    }
+
+    @Test
     fun `calculates points for win draw and loss correctly`() {
         val teams = listOf(
             Team(id = 1L, tournamentId = 1L, name = "FC Tychy"),
@@ -26,21 +43,21 @@ class StandingsCalculatorTest {
 
         assertEquals(3, standings.size)
         assertEquals("FC Tychy", standings[0].teamName)
-        assertEquals(3, standings[0].points)
+        assertEquals(3L, standings[0].points)
         assertEquals(1, standings[0].wins)
-        assertEquals(2, standings[0].goalDifference)
+        assertEquals(2L, standings[0].goalDifference)
 
         assertEquals("Orły", standings[1].teamName)
-        assertEquals(1, standings[1].points)
+        assertEquals(1L, standings[1].points)
         assertEquals(1, standings[1].draws)
-        assertEquals(0, standings[1].goalDifference)
+        assertEquals(0L, standings[1].goalDifference)
 
         assertEquals("Silesia FC", standings[2].teamName)
-        assertEquals(1, standings[2].points)
+        assertEquals(1L, standings[2].points)
         assertEquals(2, standings[2].played)
         assertEquals(1, standings[2].draws)
         assertEquals(1, standings[2].losses)
-        assertEquals(-2, standings[2].goalDifference)
+        assertEquals(-2L, standings[2].goalDifference)
     }
 
     @Test
@@ -54,18 +71,18 @@ class StandingsCalculatorTest {
         )
         val initialTable = calculator.calculate(teams, initial)
         assertEquals("FC Tychy", initialTable[0].teamName)
-        assertEquals(3, initialTable[0].points)
+        assertEquals(3L, initialTable[0].points)
 
         val corrected = listOf(
             Match(1L, 1L, 1L, 2L, 1_000L, "Boisko A", MatchStatus.PLAYED, 1, 3)
         )
         val updatedTable = calculator.calculate(teams, corrected)
         assertEquals("Silesia FC", updatedTable[0].teamName)
-        assertEquals(3, updatedTable[0].points)
-        assertEquals(2, updatedTable[0].goalDifference)
+        assertEquals(3L, updatedTable[0].points)
+        assertEquals(2L, updatedTable[0].goalDifference)
         assertEquals("FC Tychy", updatedTable[1].teamName)
-        assertEquals(0, updatedTable[1].points)
-        assertEquals(-2, updatedTable[1].goalDifference)
+        assertEquals(0L, updatedTable[1].points)
+        assertEquals(-2L, updatedTable[1].goalDifference)
     }
 
     @Test
@@ -126,8 +143,8 @@ class StandingsCalculatorTest {
 
         assertEquals(2, afterRemoval.size)
         assertEquals(0, afterRemoval[0].played)
-        assertEquals(0, afterRemoval[0].points)
+        assertEquals(0L, afterRemoval[0].points)
         assertEquals(0, afterRemoval[1].played)
-        assertEquals(0, afterRemoval[1].points)
+        assertEquals(0L, afterRemoval[1].points)
     }
 }

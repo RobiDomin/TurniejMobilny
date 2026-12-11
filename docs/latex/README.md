@@ -1,19 +1,20 @@
-# Kompilacja dokumentacji LaTeX (`docs/latex/main.tex`)
+# Kompilacja dokumentacji TurniejMobilny
 
-Na maszynie deweloperskiej nie jest zainstalowany lokalny kompilator LaTeX (`pdflatex`, `xelatex`, `lualatex`, MiKTeX ani TeX Live), dlatego przygotowano kompletne źródło dokumentacji wraz ze ścieżkami względnymi do rzeczywistych zrzutów ekranu (`../screenshots/*.png`).
+Źródło to main.tex, ilustracje znajdują się w sąsiednim katalogu screenshots, a diagramy projektowe w katalogu diagrams. Zrzuty przedstawiają wcześniejszą demonstrację. Bieżący protokół testów znajduje się w [TEST_REPORT.md](../../TEST_REPORT.md).
 
-## Sposób 1: Overleaf (zalecany, bez instalacji lokalnej)
-1. Spakuj katalog `docs/` (zawierający zarówno `docs/latex/main.tex`, jak i `docs/screenshots/*.png`) do archiwum ZIP.
-2. Wgraj archiwum jako nowy projekt w serwisie [Overleaf](https://www.overleaf.com/).
-3. W ustawieniach kompilatora ustaw `latex/main.tex` jako główny dokument (*Main document*) i uruchom kompilację (`pdfLaTeX`).
+[Skompilowany dokument A4](main.pdf)
 
-## Sposób 2: Lokalnie (MiKTeX / TeX Live)
-Przejdź do katalogu `docs/latex` i uruchom dwukrotnie `pdflatex` (w celu wygenerowania spisu treści i odsyłaczy):
+## Tectonic lub pdfLaTeX
 
-```powershell
-cd G:\TurniejMobilny\docs\latex
-pdflatex -interaction=nonstopmode main.tex
-pdflatex -interaction=nonstopmode main.tex
-```
+Uruchom z katalogu głównego projektu:
 
-Wynikowy dokument powstanie jako `docs/latex/main.pdf`.
+    Set-Location docs/latex
+    tectonic --untrusted main.tex
+
+Tectonic sam wykonuje przebiegi potrzebne do ustalenia spisu treści. Pierwsze uruchomienie może pobrać pakiety do pamięci podręcznej Tectonic. Przy użyciu lokalnego MiKTeX lub TeX Live uruchom:
+
+    Set-Location docs/latex
+    pdflatex -interaction=nonstopmode -halt-on-error main.tex
+    pdflatex -interaction=nonstopmode -halt-on-error main.tex
+
+Sprawdź, czy kompilacja zakończyła się bez błędu i otwórz main.pdf. Źródło składa dokument na papierze A4 z obsługą języka polskiego.

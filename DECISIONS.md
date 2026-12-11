@@ -49,3 +49,15 @@ Poniższy dokument rejestruje istotne decyzje techniczne podjęte podczas realiz
 
 ## D-10: Sortowanie alfabetyczne drużyn w tabeli ligowej
 - **Decyzja:** Czwartym kryterium rozstrzygania remisów w tabeli (po punktach, bilansie bramek i bramkach zdobytych) jest nazwa drużyny sortowana rosnąco z użyciem polskiego `Collator` (`Locale.forLanguageTag("pl-PL")`, poziom `Collator.SECONDARY` bez rozróżniania wielkości liter), a piątym `teamId` rosnąco.
+
+## D-11 · Import transakcyjny z lokalnymi kluczami i ścisłym JSON
+
+Import oraz demo używają kluczy generowanych przez Room. Kopia zachowuje wersję 1 i służy do odtworzenia powiązań, a jej klucze źródłowe nie ustawiają liczników lokalnej bazy. Ustawienia zawsze potwierdzają podmianę danych. Ekran Start może załadować demo przy pustej bazie. Odczyt i zapis SAF odbywa się w tle, a maksymalna wielkość dokumentu w UTF-8 wynosi 16 MiB. Systemowy Auto Backup jest wyłączony dla bazy i preferencji.
+
+## D-12 · Agregaty tabeli i walidacja całego terminarza
+
+Sumy bramek, punktów i bilans mają typ Long. Status oraz dwa wyniki nadal zapisuje pojedyncza operacja SQL, a pojedynczy wynik pozostaje w zakresie Int. Zmiana stron rozegranego meczu wymaga wcześniejszego cofnięcia do statusu zaplanowanego. Pełny terminarz jest sortowany chronologicznie, a następnie sprawdzany jednym przejściem z indeksami par i końców przedziałów dla drużyn i boisk.
+
+## D-13 · Odtwarzanie formularzy i izolacja testów Androida
+
+Formularze turnieju, drużyny i meczu są dialogami zarządzanymi przez FragmentManager. Potwierdzenie podmiany danych przechowuje się w ViewModel podczas rekreacji aktywności. Testowy runner wstrzykuje Room w pamięci. Integracyjny test trwałości używa odrębnego pliku o unikalnej nazwie.

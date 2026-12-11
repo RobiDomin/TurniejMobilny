@@ -55,3 +55,5 @@ erDiagram
    - Indeksy: `tournamentId`, `homeTeamId`, `awayTeamId`, `startTimeEpochMillis` (przyspiesza chronologiczne sortowanie terminarza).
 4. **Konwerter typów (`Converters`):**
    - `MatchStatus` (`SCHEDULED` / `PLAYED`) mapowany na `TEXT`.
+
+Pola wyniku są opcjonalne. Repozytorium zapisuje obie bramki wyłącznie przy statusie PLAYED. Zgodność turnieju obu drużyn i unikalność nieuporządkowanych par sprawdza repozytorium w transakcji.

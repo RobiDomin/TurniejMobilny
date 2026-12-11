@@ -64,7 +64,7 @@
 ### ETAP 10 – Dopracowanie interfejsu, jasny i ciemny motyw, Lint
 - [x] Weryfikacja kontrastu, dostępności (`contentDescription`), przewijania w poziomie i orientacji poziomej
 - [x] Czyszczenie zbędnych zasobów szablonowych
-- [x] Uruchomienie `lintDebug` i usunięcie błędów/ostrzeżeń
+- [x] Uruchomienie `lintDebug` i usunięcie błędów
 
 ### ETAP 11 – Testy integracyjne, emulator i raport testów
 - [x] Testy integracyjne Room (`TournamentDatabaseTest`) oraz UI Espresso (`MainActivityUiTest`)
@@ -75,11 +75,19 @@
 ### ETAP 12 – Dokumentacja końcowa i przygotowanie APK
 - [x] `README.md`, `ARCHITECTURE.md`, aktualizacja `DECISIONS.md` i `CHANGELOG.md`
 - [x] Komplet dokumentów i diagramów w `docs/` (UML, klasy, ERD, architektura, nawigacja, algorytm, cykl życia, instrukcje, scenariusze)
-- [x] Kompletna dokumentacja LaTeX w `docs/latex/main.tex` + instrukcja kompilacji *(brak lokalnego kompilatora `pdflatex`/`xelatex` na maszynie — przygotowano źródła gotowe do kompilacji lokalnej lub w Overleaf)*
+- [x] Kompletna dokumentacja LaTeX w `docs/latex/main.tex` + instrukcja kompilacji
 - [x] Końcowa weryfikacja APK debug i czystości repozytorium Git
 
 ---
 
 ## Ograniczenia i elementy oczekujące
-- **Kompilacja PDF z LaTeX:** brak lokalnego pakietu MiKTeX / TeX Live uniemożliwił wygenerowanie `main.pdf` z wiersza poleceń; kompletne źródła znajdują się w `docs/latex/main.tex` wraz z instrukcją w `docs/latex/README.md`.
-- **Ręczne testy systemowych okien Androida (`MT-01`–`MT-04` w `docs/test-scenarios.md`):** eksport/import przez systemowy selektor SAF oraz okno Android Share oczekują na końcowe potwierdzenie manualne przez użytkownika.
+- **PDF:** audyt skompilował źródło LaTeX w Tectonic i sprawdził siedem stron A4. [Dokument](docs/latex/main.pdf)
+- **Ręczne testy systemowych okien Androida (`MT-01`–`MT-04` w `docs/test-scenarios.md`):** eksport/import przez systemowy selektor SAF oraz okno Android Share mają status opisany w aktualnym protokole testów.
+
+## Etap 13 · Niezależny audyt techniczny
+
+- [x] Zabezpieczono bazowy commit lokalną gałęzią audytu, sprawdzono 26 testów JVM i po 4 instrumentowane na API 30 i 37 oraz zachowano raporty.
+- [x] Naprawiono przepełnienie tabeli, przypadki graniczne terminarza, import JSON, potwierdzenia podmiany, zachowanie formularzy i izolację testowej bazy.
+- [x] Dodano macierz zgodności i udokumentowano regresje. [Raport](CODEX_AUDIT.md)
+- [x] Końcowa kompilacja APK, 37 testów JVM i po 12 instrumentowanych na API 30 i 37, Lint z 0 błędów.
+- [ ] Pełna demonstracja na minimalnym API 26 oraz niepokryte scenariusze urządzeniowe opisane w protokole. [Scenariusze](docs/test-scenarios.md)

@@ -80,8 +80,9 @@ class ScheduleFragment : Fragment() {
 
         binding.btnShareSchedule.setOnClickListener { viewModel.shareSchedule() }
         binding.fabAddMatch.setOnClickListener {
+            if (parentFragmentManager.findFragmentByTag(MatchFormDialogFragment.TAG) != null) return@setOnClickListener
             MatchFormDialogFragment.newCreateInstance()
-                .show(parentFragmentManager, MatchFormDialogFragment.TAG)
+                .showNow(parentFragmentManager, MatchFormDialogFragment.TAG)
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
