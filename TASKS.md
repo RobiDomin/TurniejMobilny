@@ -16,9 +16,9 @@
 - [x] Utworzenie `AGENTS.md`, `TASKS.md`, `DECISIONS.md`, `CHANGELOG.md`
 
 ### ETAP 2 – Konfiguracja środowiska, Gradle, zależności i struktury
-- [ ] Aktualizacja `gradle/gradle-daemon-jvm.properties` na `toolchainVersion=21` (rozwiązanie błędu pobierania JDK 25 z foojay)
-- [ ] Konfiguracja `gradle/libs.versions.toml`, `build.gradle.kts`, `app/build.gradle.kts` (`minSdk = 26`, `viewBinding = true`, KSP, Room, Lifecycle, Fragment/Activity KTX, RecyclerView, ConstraintLayout, Coroutines, Gson, biblioteki testowe)
-- [ ] Weryfikacja kompilacji bazowej `assembleDebug` i `testDebugUnitTest`
+- [x] Aktualizacja `gradle/gradle-daemon-jvm.properties` na `toolchainVersion=21` (rozwiązanie błędu pobierania JDK 25 z foojay)
+- [x] Konfiguracja `gradle/libs.versions.toml`, `build.gradle.kts`, `app/build.gradle.kts` (`minSdk = 26`, `viewBinding = true`, KSP, Room, Lifecycle, Fragment/Activity KTX, RecyclerView, ConstraintLayout, Coroutines, Gson, biblioteki testowe)
+- [x] Weryfikacja kompilacji bazowej `assembleDebug` i `testDebugUnitTest`
 
 ### ETAP 3 – Implementacja bazy danych Room oraz Repository
 - [ ] Modele domenowe w `domain/model/`
