@@ -1,3 +1,160 @@
 <resources>
     <string name="app_name">TurniejMobilny</string>
+
+    <!-- Nawigacja główna -->
+    <string name="nav_home">Start</string>
+    <string name="nav_teams">Drużyny</string>
+    <string name="nav_schedule">Terminarz</string>
+    <string name="nav_standings">Tabela</string>
+    <string name="action_settings">Ustawienia</string>
+    <string name="action_back">Wróć</string>
+
+    <!-- Ekran główny -->
+    <string name="home_welcome_title">Witaj w TurniejMobilny</string>
+    <string name="home_welcome_subtitle">Zorganizuj amatorski turniej piłkarski systemem „każdy z każdym” w pełni offline.</string>
+    <string name="home_create_tournament">Utwórz turniej</string>
+    <string name="home_load_demo">Wczytaj dane demonstracyjne</string>
+    <string name="home_stat_teams">Drużyny</string>
+    <string name="home_stat_matches">Mecze</string>
+    <string name="home_stat_played">Rozegrane</string>
+    <string name="home_progress_title">Postęp rozgrywek</string>
+    <string name="home_progress_format">%1$d z %2$d meczów rozegranych (%3$d%%)</string>
+    <string name="home_next_match_title">Najbliższe spotkanie</string>
+    <string name="home_no_next_match">Wszystkie zaplanowane mecze zostały rozegrane lub brak meczów w terminarzu.</string>
+    <string name="home_standings_preview_title">Czołówka tabeli ligowej</string>
+    <string name="home_see_full_standings">Pełna tabela</string>
+    <string name="home_no_standings_yet">Dodaj drużyny i mecze, aby zobaczyć klasyfikację.</string>
+    <string name="home_duration_chip">Czas meczu: %1$d min</string>
+    <string name="home_match_versus">%1$s vs %2$s</string>
+    <string name="home_standings_mini_row">%1$d. %2$s • %3$d pkt (M: %4$d, %5$d:%6$d)</string>
+
+    <!-- Formularz turnieju -->
+    <string name="tournament_create_title">Nowy turniej</string>
+    <string name="tournament_name_label">Nazwa turnieju</string>
+    <string name="tournament_discipline_label">Dyscyplina sportowa</string>
+    <string name="tournament_date_label">Data turnieju (RRRR-MM-DD)</string>
+    <string name="tournament_duration_label">Domyślny czas trwania meczu (min)</string>
+    <string name="tournament_default_discipline">Piłka nożna</string>
+    <string name="action_save">Zapisz</string>
+    <string name="action_cancel">Anuluj</string>
+    <string name="action_create">Utwórz</string>
+    <string name="action_confirm">Potwierdź</string>
+    <string name="action_delete">Usuń</string>
+    <string name="action_edit">Edytuj</string>
+
+    <!-- Drużyny -->
+    <string name="teams_add">Dodaj drużynę</string>
+    <string name="teams_edit_title">Edytuj drużynę</string>
+    <string name="teams_add_title">Nowa drużyna</string>
+    <string name="teams_name_label">Nazwa drużyny</string>
+    <string name="teams_empty_title">Brak drużyn w turnieju</string>
+    <string name="teams_empty_subtitle">Dodaj co najmniej dwie drużyny, aby planować spotkania w terminarzu.</string>
+    <string name="teams_no_tournament_subtitle">Najpierw utwórz turniej na ekranie Start lub wczytaj dane demonstracyjne.</string>
+    <string name="teams_matches_summary">Mecze: %1$d (rozegrane: %2$d)</string>
+    <string name="teams_delete_title">Usunąć drużynę?</string>
+    <string name="teams_delete_no_matches">Czy na pewno chcesz usunąć drużynę „%1$s”?</string>
+    <string name="teams_delete_with_matches">Drużyna „%1$s” bierze udział w %2$d meczach. Usunięcie drużyny spowoduje jednoczesne usunięcie wszystkich jej spotkań oraz ponowne przeliczenie tabeli ligowej. Kontynuować?</string>
+    <string name="teams_added_toast">Dodano drużynę</string>
+    <string name="teams_updated_toast">Zaktualizowano nazwę drużyny</string>
+    <string name="teams_deleted_toast">Usunięto drużynę</string>
+
+    <!-- Terminarz -->
+    <string name="schedule_add_match">Dodaj mecz</string>
+    <string name="schedule_share">Udostępnij terminarz</string>
+    <string name="schedule_filter_all">Wszystkie</string>
+    <string name="schedule_filter_scheduled">Zaplanowane</string>
+    <string name="schedule_filter_played">Rozegrane</string>
+    <string name="schedule_filter_team_label">Filtruj według drużyny</string>
+    <string name="schedule_filter_all_teams">Wszystkie drużyny</string>
+    <string name="schedule_empty_title">Brak meczów spełniających kryteria</string>
+    <string name="schedule_empty_subtitle">Dodaj nowe spotkanie lub zmień wybrane filtry.</string>
+    <string name="schedule_need_two_teams">Aby zaplanować mecz, dodaj w turnieju co najmniej dwie drużyny.</string>
+    <string name="match_status_scheduled">Zaplanowany</string>
+    <string name="match_status_played">Rozegrany</string>
+    <string name="match_vs_placeholder">vs</string>
+    <string name="match_score_format">%1$d : %2$d</string>
+
+    <!-- Formularz dodawania / edycji meczu -->
+    <string name="match_form_create_title">Zaplanuj mecz</string>
+    <string name="match_form_edit_title">Edytuj dane meczu</string>
+    <string name="match_form_home_team">Pierwsza drużyna (gospodarze)</string>
+    <string name="match_form_away_team">Druga drużyna (goście)</string>
+    <string name="match_form_date">Data meczu</string>
+    <string name="match_form_time">Godzina rozpoczęcia</string>
+    <string name="match_form_pitch">Boisko / miejsce rozegrania</string>
+    <string name="match_form_pick_date">Wybierz datę</string>
+    <string name="match_form_pick_time">Wybierz godzinę</string>
+
+    <!-- Szczegóły meczu -->
+    <string name="match_detail_title">Szczegóły meczu</string>
+    <string name="match_detail_edit_metadata">Edytuj dane spotkania</string>
+    <string name="match_detail_result_section">Status i wynik spotkania</string>
+    <string name="match_detail_home_score_label">Bramki: %1$s</string>
+    <string name="match_detail_away_score_label">Bramki: %1$s</string>
+    <string name="match_detail_save_result">Zapisz wynik i status</string>
+    <string name="match_detail_scheduled_hint">Aby wprowadzić wynik bramkowy, zmień status spotkania na „Rozegrany”.</string>
+    <string name="match_detail_revert_title">Cofnąć status do zaplanowanego?</string>
+    <string name="match_detail_revert_message">Zmiana statusu na „Zaplanowany” spowoduje usunięcie zapisanego wyniku oraz przeliczenie tabeli ligowej. Kontynuować?</string>
+    <string name="match_detail_delete_title">Usunąć spotkanie?</string>
+    <string name="match_detail_delete_message">Czy na pewno chcesz usunąć mecz %1$s – %2$s z terminarza?</string>
+    <string name="match_detail_not_found">Nie znaleziono wskazanego spotkania.</string>
+    <string name="match_detail_saved_toast">Zapisano dane spotkania</string>
+
+    <!-- Tabela ligowa -->
+    <string name="standings_share">Udostępnij tabelę</string>
+    <string name="standings_leader_badge">LIDER TABELI</string>
+    <string name="standings_leader_stats">%1$d pkt • Bilans bramek: %2$s • Rozegrane: %3$d</string>
+    <string name="standings_col_pos">#</string>
+    <string name="standings_col_team">Drużyna</string>
+    <string name="standings_col_played">M</string>
+    <string name="standings_col_wins">W</string>
+    <string name="standings_col_draws">R</string>
+    <string name="standings_col_losses">P</string>
+    <string name="standings_col_gf">BZ</string>
+    <string name="standings_col_ga">BS</string>
+    <string name="standings_col_gd">+/-</string>
+    <string name="standings_col_points">Pkt</string>
+    <string name="standings_legend">Legenda: M – mecze rozegrane, W – wygrane (3 pkt), R – remisy (1 pkt), P – porażki (0 pkt), BZ – bramki zdobyte, BS – bramki stracone, +/- – bilans bramkowy, Pkt – punkty.</string>
+    <string name="standings_empty_title">Brak klasyfikacji ligowej</string>
+    <string name="standings_empty_subtitle">Utwórz turniej i dodaj drużyny, aby wygenerować tabelę ligową.</string>
+
+    <!-- Ustawienia, motyw, kopia JSON, dane demo -->
+    <string name="settings_title">Ustawienia turnieju</string>
+    <string name="settings_tournament_section">Dane turnieju</string>
+    <string name="settings_save_tournament">Zapisz zmiany turnieju</string>
+    <string name="settings_no_tournament_hint">Nie utworzono jeszcze turnieju. Użyj ekranu Start lub wczytaj dane demonstracyjne poniżej.</string>
+    <string name="settings_theme_section">Wygląd aplikacji</string>
+    <string name="settings_theme_system">Systemowy</string>
+    <string name="settings_theme_light">Jasny</string>
+    <string name="settings_theme_dark">Ciemny</string>
+    <string name="settings_backup_section">Kopia zapasowa i udostępnianie</string>
+    <string name="settings_export_json">Eksportuj dane do JSON</string>
+    <string name="settings_import_json">Importuj kopię zapasową JSON</string>
+    <string name="settings_share_standings">Udostępnij tabelę ligową</string>
+    <string name="settings_share_schedule">Udostępnij terminarz</string>
+    <string name="settings_demo_section">Zestaw demonstracyjny</string>
+    <string name="settings_demo_description">Wczytuje przykładowy turniej „Puchar Miasta” z 4 drużynami (FC Tychy, Silesia FC, Orły, United) i 6 meczami bez konfliktów.</string>
+    <string name="settings_load_demo">Wczytaj dane demonstracyjne</string>
+    <string name="settings_overwrite_title">Zastąpić istniejące dane?</string>
+    <string name="settings_overwrite_demo_message">W aplikacji istnieje już aktywny turniej. Wczytanie danych demonstracyjnych trwale zastąpi obecne drużyny, mecze i wyniki.</string>
+    <string name="settings_overwrite_import_message">Kopia zapasowa jest poprawna (turniej „%1$s”, drużyny: %2$d, mecze: %3$d). Import zastąpi obecne dane w bazie aplikacji. Kontynuować?</string>
+    <string name="settings_export_success">Zapisano kopię zapasową JSON.</string>
+    <string name="settings_import_success">Zaimportowano dane turnieju z pliku JSON.</string>
+    <string name="settings_import_error_title">Nieudany import kopii zapasowej</string>
+    <string name="settings_demo_loaded">Wczytano dane demonstracyjne „Puchar Miasta”.</string>
+    <string name="settings_tournament_saved">Zapisano ustawienia turnieju.</string>
+    <string name="settings_file_read_error">Nie udało się odczytać wybranego pliku.</string>
+    <string name="settings_file_write_error">Nie udało się zapisać pliku kopii zapasowej.</string>
+    <string name="share_chooser_title">Udostępnij przez</string>
+    <string name="error_no_data_to_share">Brak aktywnego turnieju do udostępnienia.</string>
+    <string name="error_generic_title">Błąd operacji</string>
+
+    <!-- Opisy dostępności (contentDescription) -->
+    <string name="cd_edit_team">Edytuj nazwę drużyny</string>
+    <string name="cd_delete_team">Usuń drużynę</string>
+    <string name="cd_open_settings">Otwórz ustawienia turnieju</string>
+    <string name="cd_match_chevron">Otwórz szczegóły meczu</string>
+    <string name="cd_trophy_icon">Ikona lidera</string>
+    <string name="cd_calendar_icon">Ikona terminu</string>
+    <string name="cd_pitch_icon">Ikona boiska</string>
 </resources>

@@ -1,10 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Paleta sportowa: ciemna zieleń, grafit i jasne akcenty zieleni (tryb jasny) -->
+    <color name="md_theme_primary">#1B5E20</color>
+    <color name="md_theme_onPrimary">#FFFFFF</color>
+    <color name="md_theme_primaryContainer">#C8E6C9</color>
+    <color name="md_theme_onPrimaryContainer">#07210A</color>
+
+    <color name="md_theme_secondary">#2E7D32</color>
+    <color name="md_theme_onSecondary">#FFFFFF</color>
+    <color name="md_theme_secondaryContainer">#E0F2E1</color>
+    <color name="md_theme_onSecondaryContainer">#102A12</color>
+
+    <color name="md_theme_tertiary">#00A844</color>
+    <color name="md_theme_onTertiary">#FFFFFF</color>
+
+    <color name="md_theme_background">#F4F7F5</color>
+    <color name="md_theme_onBackground">#121814</color>
+    <color name="md_theme_surface">#FFFFFF</color>
+    <color name="md_theme_onSurface">#121814</color>
+    <color name="md_theme_surfaceVariant">#E3EAE5</color>
+    <color name="md_theme_onSurfaceVariant">#3D4942</color>
+
+    <color name="md_theme_outline">#717D75</color>
+    <color name="md_theme_outlineVariant">#C4CFC7</color>
+
+    <color name="md_theme_error">#B3261E</color>
+    <color name="md_theme_onError">#FFFFFF</color>
+
+    <!-- Kolory semantyczne aplikacji -->
+    <color name="graphite_bar">#1B241F</color>
+    <color name="on_graphite_bar">#FFFFFF</color>
+    <color name="status_played_bg">#DCF5E3</color>
+    <color name="status_played_text">#0D5E26</color>
+    <color name="status_scheduled_bg">#E3EAEE</color>
+    <color name="status_scheduled_text">#2B3E47</color>
+    <color name="leader_gold">#D99B00</color>
+    <color name="leader_card_bg">#ECF7EE</color>
+    <color name="leader_card_stroke">#66BB6A</color>
+    <color name="table_header_bg">#E8EFEA</color>
+    <color name="table_row_alt_bg">#F8FBF9</color>
 </resources>

@@ -36,10 +36,10 @@
 - [x] Testy jednostkowe JUnit i uruchomienie `testDebugUnitTest`
 
 ### ETAP 5 – Implementacja ekranów głównych i nawigacji
-- [ ] Paleta kolorów (ciemna zieleń, grafit, jasne akcenty zieleni) w `values/` i `values-night/`
-- [ ] Motyw Material Design 3 (`Theme.Material3.DayNight.NoActionBar`), style kart i ikony wektorowe
-- [ ] Komplet zasobów `strings.xml` w języku polskim
-- [ ] `MainActivity`, menu dolnej nawigacji (Start, Drużyny, Terminarz, Tabela) i obsługa `WindowInsets`
+- [x] Paleta kolorów (ciemna zieleń, grafit, jasne akcenty zieleni) w `values/` i `values-night/`
+- [x] Motyw Material Design 3 (`Theme.Material3.DayNight.NoActionBar`), style kart i ikony wektorowe
+- [x] Komplet zasobów `strings.xml` w języku polskim
+- [x] `MainActivity`, menu dolnej nawigacji (Start, Drużyny, Terminarz, Tabela) i obsługa `WindowInsets`
 
 ### ETAP 6 – Zarządzanie turniejem, ekran główny i drużyny
 - [ ] `HomeFragment` + `HomeViewModel` (stan pusty, statystyki, postęp, najbliższy mecz, skrócona tabela)

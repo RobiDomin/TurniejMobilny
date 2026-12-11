@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paleta sportowa: ciemna zieleń, grafit i jasne akcenty zieleni (tryb ciemny) -->
+    <color name="md_theme_primary">#66BB6A</color>
+    <color name="md_theme_onPrimary">#06290B</color>
+    <color name="md_theme_primaryContainer">#1B4D20</color>
+    <color name="md_theme_onPrimaryContainer">#D4F5D6</color>
+
+    <color name="md_theme_secondary">#81C784</color>
+    <color name="md_theme_onSecondary">#0A290E</color>
+    <color name="md_theme_secondaryContainer">#233A27</color>
+    <color name="md_theme_onSecondaryContainer">#D6EAD8</color>
+
+    <color name="md_theme_tertiary">#00E676</color>
+    <color name="md_theme_onTertiary">#003919</color>
+
+    <color name="md_theme_background">#101512</color>
+    <color name="md_theme_onBackground">#E6ECE8</color>
+    <color name="md_theme_surface">#171E1A</color>
+    <color name="md_theme_onSurface">#E6ECE8</color>
+    <color name="md_theme_surfaceVariant">#232D27</color>
+    <color name="md_theme_onSurfaceVariant">#B7C4BC</color>
+
+    <color name="md_theme_outline">#7E8C83</color>
+    <color name="md_theme_outlineVariant">#303D35</color>
+
+    <color name="md_theme_error">#F2B8B5</color>
+    <color name="md_theme_onError">#601410</color>
+
+    <!-- Kolory semantyczne aplikacji -->
+    <color name="graphite_bar">#141B17</color>
+    <color name="on_graphite_bar">#E6ECE8</color>
+    <color name="status_played_bg">#1A3D24</color>
+    <color name="status_played_text">#8CE8A0</color>
+    <color name="status_scheduled_bg">#253137</color>
+    <color name="status_scheduled_text">#B5CAD4</color>
+    <color name="leader_gold">#FFD54F</color>
+    <color name="leader_card_bg">#1A2E20</color>
+    <color name="leader_card_stroke">#4CAF50</color>
+    <color name="table_header_bg">#1E2822</color>
+    <color name="table_row_alt_bg">#141B17</color>
+</resources>

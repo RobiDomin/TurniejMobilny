@@ -1,0 +1,42 @@
+<resources>
+    <style name="Widget.TurniejMobilny.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardCornerRadius">16dp</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="strokeColor">@color/md_theme_outlineVariant</item>
+        <item name="cardBackgroundColor">@color/md_theme_surface</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="Widget.TurniejMobilny.Card.Highlighted" parent="Widget.TurniejMobilny.Card">
+        <item name="cardBackgroundColor">@color/leader_card_bg</item>
+        <item name="strokeColor">@color/leader_card_stroke</item>
+        <item name="strokeWidth">1.5dp</item>
+    </style>
+
+    <style name="Widget.TurniejMobilny.SectionTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/md_theme_onBackground</item>
+    </style>
+
+    <style name="Widget.TurniejMobilny.StatValue" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/md_theme_primary</item>
+    </style>
+
+    <style name="Widget.TurniejMobilny.TableHeaderCell" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/md_theme_onSurfaceVariant</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+
+    <style name="Widget.TurniejMobilny.TableCell" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/md_theme_onSurface</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+</resources>
