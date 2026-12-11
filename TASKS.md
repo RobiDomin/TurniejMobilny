@@ -28,12 +28,12 @@
 - [x] `ThemePreferences`, `TournamentRepository`, `TournamentRepositoryImpl`, `AppContainer` i `TurniejMobilnyApp`
 
 ### ETAP 4 – Implementacja logiki biznesowej i testów jednostkowych
-- [ ] `StandingsCalculator` (W=3, R=1, P=0, 5 kryteriów sortowania, pomijanie nierozegranych)
-- [ ] Walidatory (`TournamentValidator`, `TeamValidator`, `MatchValidator`, `ScoreParser`)
-- [ ] Kopia zapasowa JSON (`BackupModels`, `BackupJsonSerializer`, `BackupValidator`)
-- [ ] Zestaw demonstracyjny (`DemoDataFactory` – Puchar Miasta, 4 drużyny, 6 meczów)
-- [ ] Narzędzia pomocnicze (`DateTimeFormatterUtil`, `ShareFormatter`, `ViewModelFactory`)
-- [ ] Testy jednostkowe JUnit i uruchomienie `testDebugUnitTest`
+- [x] `StandingsCalculator` (W=3, R=1, P=0, 5 kryteriów sortowania, pomijanie nierozegranych)
+- [x] Walidatory (`TournamentValidator`, `TeamValidator`, `MatchValidator`, `ScoreParser`)
+- [x] Kopia zapasowa JSON (`BackupModels`, `BackupJsonSerializer`, `BackupValidator`)
+- [x] Zestaw demonstracyjny (`DemoDataFactory` – Puchar Miasta, 4 drużyny, 6 meczów)
+- [x] Narzędzia pomocnicze (`DateTimeFormatterUtil`, `ShareFormatter`, `ViewModelFactory`)
+- [x] Testy jednostkowe JUnit i uruchomienie `testDebugUnitTest`
 
 ### ETAP 5 – Implementacja ekranów głównych i nawigacji
 - [ ] Paleta kolorów (ciemna zieleń, grafit, jasne akcenty zieleni) w `values/` i `values-night/`
