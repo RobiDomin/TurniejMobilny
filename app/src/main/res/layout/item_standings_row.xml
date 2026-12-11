@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="8dp">
+
+    <TextView
+        android:id="@+id/tvColPos"
+        style="@style/Widget.TurniejMobilny.TableCell"
+        android:layout_width="36dp"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/tvColTeam"
+        style="@style/Widget.TurniejMobilny.TableCell"
+        android:layout_width="140dp"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:gravity="start|center_vertical"
+        android:maxLines="1"
+        android:paddingEnd="8dp" />
+
+    <TextView
+        android:id="@+id/tvColPlayed"
+        style="@style/Widget.TurniejMobilny.TableCell"
+        android:layout_width="36dp"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/tvColWins"
+        style="@style/Widget.TurniejMobilny.TableCell"
+        android:layout_width="36dp"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/tvColDraws"
+        style="@style/Widget.TurniejMobilny.TableCell"
+        android:layout_width="36dp"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/tvColLosses"
+        style="@style/Widget.TurniejMobilny.TableCell"
+        android:layout_width="36dp"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/tvColGf"
+        style="@style/Widget.TurniejMobilny.TableCell"
+        android:layout_width="40dp"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/tvColGa"
+        style="@style/Widget.TurniejMobilny.TableCell"
+        android:layout_width="40dp"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/tvColGd"
+        style="@style/Widget.TurniejMobilny.TableCell"
+        android:layout_width="44dp"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/tvColPoints"
+        style="@style/Widget.TurniejMobilny.TableCell"
+        android:layout_width="48dp"
+        android:layout_height="wrap_content"
+        android:textColor="@color/md_theme_primary"
+        android:textStyle="bold" />
+
+</LinearLayout>

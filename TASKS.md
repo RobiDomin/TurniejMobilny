@@ -52,14 +52,14 @@
 - [x] `MatchDetailActivity` + `MatchDetailViewModel` (podgląd, edycja danych, atomowy zapis wyniku, potwierdzenie przy zmianie na zaplanowany, zachowanie stanu po obrocie)
 
 ### ETAP 8 – Wyniki i tabela ligowa
-- [ ] `StandingsFragment` + `StandingsViewModel` + `StandingsAdapter`
-- [ ] Wyróżnienie lidera i punktów, pełne 10 kolumn, przewijanie poziome na wąskich ekranach, legenda
+- [x] `StandingsFragment` + `StandingsViewModel` + `StandingsAdapter`
+- [x] Wyróżnienie lidera i punktów, pełne 10 kolumn, przewijanie poziome na wąskich ekranach, legenda
 
 ### ETAP 9 – Kopie zapasowe, udostępnianie i dane demonstracyjne
-- [ ] Eksport i import JSON przez systemowy Storage Access Framework (`CreateDocument` / `OpenDocument`)
-- [ ] Walidacja kopii przed nadpisaniem i dialog potwierdzenia
-- [ ] Udostępnianie tabeli ligowej i terminarza przez `Intent.ACTION_SEND`
-- [ ] Ładowanie danych demonstracyjnych z potwierdzeniem nadpisania
+- [x] Eksport i import JSON przez systemowy Storage Access Framework (`CreateDocument` / `OpenDocument`)
+- [x] Walidacja kopii przed nadpisaniem i dialog potwierdzenia
+- [x] Udostępnianie tabeli ligowej i terminarza przez `Intent.ACTION_SEND`
+- [x] Ładowanie danych demonstracyjnych z potwierdzeniem nadpisania
 
 ### ETAP 10 – Dopracowanie interfejsu, jasny i ciemny motyw, Lint
 - [ ] Weryfikacja kontrastu, dostępności (`contentDescription`), przewijania w poziomie i orientacji poziomej

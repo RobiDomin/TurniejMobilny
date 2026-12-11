@@ -1,4 +1,243 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent" />
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Stan pusty -->
+        <LinearLayout
+            android:id="@+id/layoutEmptyStandings"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="32dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:contentDescription="@string/nav_standings"
+                android:src="@drawable/ic_standings_24"
+                app:tint="@color/md_theme_outline" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center"
+                android:text="@string/standings_empty_title"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:text="@string/standings_empty_subtitle"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="@color/md_theme_onSurfaceVariant" />
+        </LinearLayout>
+
+        <!-- Zawartość tabeli -->
+        <LinearLayout
+            android:id="@+id/layoutStandingsContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <!-- Karta lidera -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardLeader"
+                style="@style/Widget.TurniejMobilny.Card.Highlighted"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <ImageView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:contentDescription="@string/cd_trophy_icon"
+                        android:src="@drawable/ic_standings_24"
+                        app:tint="@color/leader_gold" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/standings_leader_badge"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                            android:textColor="@color/md_theme_primary"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvLeaderName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                            android:textStyle="bold"
+                            tools:text="FC Tychy" />
+
+                        <TextView
+                            android:id="@+id/tvLeaderStats"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                            android:textColor="@color/md_theme_onSurfaceVariant"
+                            tools:text="6 pkt • Bilans bramek: +4 • Rozegrane: 2" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Karta z przewijaną poziomo tabelą ligową -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:scrollbars="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <!-- Nagłówek tabeli -->
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@color/table_header_bg"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="8dp">
+
+                                <TextView
+                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                    android:layout_width="36dp"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/standings_col_pos" />
+
+                                <TextView
+                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                    android:layout_width="140dp"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="start|center_vertical"
+                                    android:paddingEnd="8dp"
+                                    android:text="@string/standings_col_team" />
+
+                                <TextView
+                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                    android:layout_width="36dp"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/standings_col_played" />
+
+                                <TextView
+                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                    android:layout_width="36dp"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/standings_col_wins" />
+
+                                <TextView
+                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                    android:layout_width="36dp"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/standings_col_draws" />
+
+                                <TextView
+                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                    android:layout_width="36dp"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/standings_col_losses" />
+
+                                <TextView
+                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                    android:layout_width="40dp"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/standings_col_gf" />
+
+                                <TextView
+                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                    android:layout_width="40dp"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/standings_col_ga" />
+
+                                <TextView
+                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                    android:layout_width="44dp"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/standings_col_gd" />
+
+                                <TextView
+                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                    android:layout_width="48dp"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/standings_col_points"
+                                    android:textColor="@color/md_theme_primary" />
+                            </LinearLayout>
+
+                            <androidx.recyclerview.widget.RecyclerView
+                                android:id="@+id/rvStandings"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:nestedScrollingEnabled="false"
+                                tools:listitem="@layout/item_standings_row" />
+                        </LinearLayout>
+                    </HorizontalScrollView>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/standings_legend"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="@color/md_theme_onSurfaceVariant" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnShareStandings"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/standings_share"
+                app:icon="@drawable/ic_share_24" />
+
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
