@@ -26,6 +26,7 @@
     <string name="home_no_standings_yet">Dodaj drużyny i mecze, aby zobaczyć klasyfikację.</string>
     <string name="home_duration_chip">Czas meczu: %1$d min</string>
     <string name="home_match_versus">%1$s vs %2$s</string>
+    <string name="home_next_match_meta">%1$s • %2$s</string>
     <string name="home_standings_mini_row">%1$d. %2$s • %3$d pkt (M: %4$d, %5$d:%6$d)</string>
 
     <!-- Formularz turnieju -->

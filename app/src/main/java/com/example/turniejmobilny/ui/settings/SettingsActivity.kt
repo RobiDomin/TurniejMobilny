@@ -114,7 +114,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupToolbar() {
-        binding.toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
+        binding.toolbar.setNavigationIcon(R.drawable.ic_arrow_back_24)
         binding.toolbar.setNavigationContentDescription(R.string.action_back)
         binding.toolbar.setNavigationOnClickListener { finish() }
     }
@@ -180,7 +180,9 @@ class SettingsActivity : AppCompatActivity() {
             binding.etTournamentName.setText(tournament.name)
             binding.etTournamentDiscipline.setText(tournament.discipline)
             binding.etTournamentDate.setText(tournament.dateIso)
-            binding.etTournamentDuration.setText(tournament.matchDurationMinutes.toString())
+            binding.etTournamentDuration.setText(
+                String.format(java.util.Locale.getDefault(), "%d", tournament.matchDurationMinutes)
+            )
         } else if (tournament == null) {
             lastLoadedTournamentId = null
         }

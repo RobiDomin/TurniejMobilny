@@ -62,9 +62,9 @@
 - [x] Ładowanie danych demonstracyjnych z potwierdzeniem nadpisania
 
 ### ETAP 10 – Dopracowanie interfejsu, jasny i ciemny motyw, Lint
-- [ ] Weryfikacja kontrastu, dostępności (`contentDescription`), przewijania w poziomie i orientacji poziomej
-- [ ] Czyszczenie zbędnych zasobów szablonowych
-- [ ] Uruchomienie `lintDebug` i usunięcie błędów/ostrzeżeń
+- [x] Weryfikacja kontrastu, dostępności (`contentDescription`), przewijania w poziomie i orientacji poziomej
+- [x] Czyszczenie zbędnych zasobów szablonowych
+- [x] Uruchomienie `lintDebug` i usunięcie błędów/ostrzeżeń
 
 ### ETAP 11 – Testy integracyjne, emulator i raport testów
 - [ ] Testy integracyjne Room (`TournamentDatabaseTest`) oraz UI Espresso (`MainActivityUiTest`)

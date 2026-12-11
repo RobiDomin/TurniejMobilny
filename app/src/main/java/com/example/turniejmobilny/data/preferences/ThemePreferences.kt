@@ -2,6 +2,7 @@ package com.example.turniejmobilny.data.preferences
 
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,7 +15,7 @@ class ThemePreferences(context: Context) {
     fun getThemeMode(): ThemeMode = _themeMode.value
 
     fun setThemeMode(mode: ThemeMode) {
-        prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
+        prefs.edit { putString(KEY_THEME_MODE, mode.name) }
         _themeMode.value = mode
         AppCompatDelegate.setDefaultNightMode(mode.nightMode)
     }

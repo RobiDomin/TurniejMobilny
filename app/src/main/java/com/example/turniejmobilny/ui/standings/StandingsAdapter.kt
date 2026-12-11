@@ -42,7 +42,8 @@ class StandingsAdapter :
             }
             binding.root.setBackgroundColor(bgColor)
 
-            binding.tvColPos.text = row.position.toString()
+            val locale = java.util.Locale.getDefault()
+            binding.tvColPos.text = String.format(locale, "%d", row.position)
             binding.tvColPos.setTextColor(
                 ContextCompat.getColor(
                     context,
@@ -54,14 +55,18 @@ class StandingsAdapter :
             binding.tvColTeam.text = row.teamName
             binding.tvColTeam.setTypeface(null, if (isLeader) Typeface.BOLD else Typeface.NORMAL)
 
-            binding.tvColPlayed.text = row.played.toString()
-            binding.tvColWins.text = row.wins.toString()
-            binding.tvColDraws.text = row.draws.toString()
-            binding.tvColLosses.text = row.losses.toString()
-            binding.tvColGf.text = row.goalsFor.toString()
-            binding.tvColGa.text = row.goalsAgainst.toString()
-            binding.tvColGd.text = if (row.goalDifference > 0) "+${row.goalDifference}" else row.goalDifference.toString()
-            binding.tvColPoints.text = row.points.toString()
+            binding.tvColPlayed.text = String.format(locale, "%d", row.played)
+            binding.tvColWins.text = String.format(locale, "%d", row.wins)
+            binding.tvColDraws.text = String.format(locale, "%d", row.draws)
+            binding.tvColLosses.text = String.format(locale, "%d", row.losses)
+            binding.tvColGf.text = String.format(locale, "%d", row.goalsFor)
+            binding.tvColGa.text = String.format(locale, "%d", row.goalsAgainst)
+            binding.tvColGd.text = if (row.goalDifference > 0) {
+                String.format(locale, "+%d", row.goalDifference)
+            } else {
+                String.format(locale, "%d", row.goalDifference)
+            }
+            binding.tvColPoints.text = String.format(locale, "%d", row.points)
         }
     }
 

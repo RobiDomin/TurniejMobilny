@@ -123,102 +123,97 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
-                <LinearLayout
+                <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:scrollbars="horizontal">
 
-                    <HorizontalScrollView
-                        android:layout_width="match_parent"
+                    <LinearLayout
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:scrollbars="horizontal">
+                        android:orientation="vertical">
 
+                        <!-- Nagłówek tabeli -->
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:orientation="vertical">
+                            android:background="@color/table_header_bg"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="8dp">
 
-                            <!-- Nagłówek tabeli -->
-                            <LinearLayout
-                                android:layout_width="wrap_content"
+                            <TextView
+                                style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                android:layout_width="36dp"
                                 android:layout_height="wrap_content"
-                                android:background="@color/table_header_bg"
-                                android:orientation="horizontal"
-                                android:paddingHorizontal="8dp">
+                                android:text="@string/standings_col_pos" />
 
-                                <TextView
-                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
-                                    android:layout_width="36dp"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/standings_col_pos" />
-
-                                <TextView
-                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
-                                    android:layout_width="140dp"
-                                    android:layout_height="wrap_content"
-                                    android:gravity="start|center_vertical"
-                                    android:paddingEnd="8dp"
-                                    android:text="@string/standings_col_team" />
-
-                                <TextView
-                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
-                                    android:layout_width="36dp"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/standings_col_played" />
-
-                                <TextView
-                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
-                                    android:layout_width="36dp"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/standings_col_wins" />
-
-                                <TextView
-                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
-                                    android:layout_width="36dp"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/standings_col_draws" />
-
-                                <TextView
-                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
-                                    android:layout_width="36dp"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/standings_col_losses" />
-
-                                <TextView
-                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
-                                    android:layout_width="40dp"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/standings_col_gf" />
-
-                                <TextView
-                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
-                                    android:layout_width="40dp"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/standings_col_ga" />
-
-                                <TextView
-                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
-                                    android:layout_width="44dp"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/standings_col_gd" />
-
-                                <TextView
-                                    style="@style/Widget.TurniejMobilny.TableHeaderCell"
-                                    android:layout_width="48dp"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/standings_col_points"
-                                    android:textColor="@color/md_theme_primary" />
-                            </LinearLayout>
-
-                            <androidx.recyclerview.widget.RecyclerView
-                                android:id="@+id/rvStandings"
-                                android:layout_width="wrap_content"
+                            <TextView
+                                style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                android:layout_width="140dp"
                                 android:layout_height="wrap_content"
-                                android:nestedScrollingEnabled="false"
-                                tools:listitem="@layout/item_standings_row" />
+                                android:gravity="start|center_vertical"
+                                android:paddingStart="4dp"
+                                android:paddingEnd="8dp"
+                                android:text="@string/standings_col_team" />
+
+                            <TextView
+                                style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                android:layout_width="36dp"
+                                android:layout_height="wrap_content"
+                                android:text="@string/standings_col_played" />
+
+                            <TextView
+                                style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                android:layout_width="36dp"
+                                android:layout_height="wrap_content"
+                                android:text="@string/standings_col_wins" />
+
+                            <TextView
+                                style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                android:layout_width="36dp"
+                                android:layout_height="wrap_content"
+                                android:text="@string/standings_col_draws" />
+
+                            <TextView
+                                style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                android:layout_width="36dp"
+                                android:layout_height="wrap_content"
+                                android:text="@string/standings_col_losses" />
+
+                            <TextView
+                                style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                android:layout_width="40dp"
+                                android:layout_height="wrap_content"
+                                android:text="@string/standings_col_gf" />
+
+                            <TextView
+                                style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                android:layout_width="40dp"
+                                android:layout_height="wrap_content"
+                                android:text="@string/standings_col_ga" />
+
+                            <TextView
+                                style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                android:layout_width="44dp"
+                                android:layout_height="wrap_content"
+                                android:text="@string/standings_col_gd" />
+
+                            <TextView
+                                style="@style/Widget.TurniejMobilny.TableHeaderCell"
+                                android:layout_width="48dp"
+                                android:layout_height="wrap_content"
+                                android:text="@string/standings_col_points"
+                                android:textColor="@color/md_theme_primary" />
                         </LinearLayout>
-                    </HorizontalScrollView>
-                </LinearLayout>
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rvStandings"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:nestedScrollingEnabled="false"
+                            tools:listitem="@layout/item_standings_row" />
+                    </LinearLayout>
+                </HorizontalScrollView>
             </com.google.android.material.card.MaterialCardView>
 
             <TextView

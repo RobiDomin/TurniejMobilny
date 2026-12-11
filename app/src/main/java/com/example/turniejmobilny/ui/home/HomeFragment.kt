@@ -108,9 +108,9 @@ class HomeFragment : Fragment() {
             tournament.matchDurationMinutes
         )
 
-        binding.tvStatTeams.text = state.teamCount.toString()
-        binding.tvStatMatches.text = state.matchCount.toString()
-        binding.tvStatPlayed.text = state.playedMatchCount.toString()
+        binding.tvStatTeams.text = String.format(java.util.Locale.getDefault(), "%d", state.teamCount)
+        binding.tvStatMatches.text = String.format(java.util.Locale.getDefault(), "%d", state.matchCount)
+        binding.tvStatPlayed.text = String.format(java.util.Locale.getDefault(), "%d", state.playedMatchCount)
 
         val percent = if (state.matchCount > 0) {
             (state.playedMatchCount * 100) / state.matchCount
@@ -135,7 +135,11 @@ class HomeFragment : Fragment() {
                 nextMatch.awayTeamName
             )
             val dateTime = DateTimeFormatterUtil.formatEpochDateTime(nextMatch.match.startTimeEpochMillis)
-            binding.tvNextMatchMeta.text = "$dateTime • ${nextMatch.match.pitch}"
+            binding.tvNextMatchMeta.text = getString(
+                R.string.home_next_match_meta,
+                dateTime,
+                nextMatch.match.pitch
+            )
             binding.cardNextMatch.setOnClickListener {
                 val intent = Intent(requireContext(), MatchDetailActivity::class.java).apply {
                     putExtra(MatchDetailActivity.EXTRA_MATCH_ID, nextMatch.match.id)
