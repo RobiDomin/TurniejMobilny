@@ -67,10 +67,10 @@
 - [x] Uruchomienie `lintDebug` i usunięcie błędów/ostrzeżeń
 
 ### ETAP 11 – Testy integracyjne, emulator i raport testów
-- [ ] Testy integracyjne Room (`TournamentDatabaseTest`) oraz UI Espresso (`MainActivityUiTest`)
-- [ ] Uruchomienie `assembleDebug`, `testDebugUnitTest`, `lintDebug`
-- [ ] Uruchomienie na emulatorze `Medium_Phone_API_37.0`, `connectedDebugAndroidTest`, weryfikacja funkcjonalna i zrzuty ekranu
-- [ ] Sporządzenie `TEST_REPORT.md` z rzeczywistymi wynikami
+- [x] Testy integracyjne Room (`TournamentDatabaseTest`) oraz UI Espresso (`MainActivityUiTest`)
+- [x] Uruchomienie `assembleDebug`, `testDebugUnitTest`, `lintDebug`
+- [x] Uruchomienie na emulatorze `Medium_Phone_API_37.0`, `connectedDebugAndroidTest`, weryfikacja funkcjonalna i zrzuty ekranu
+- [x] Sporządzenie `TEST_REPORT.md` z rzeczywistymi wynikami
 
 ### ETAP 12 – Dokumentacja końcowa i przygotowanie APK
 - [ ] `README.md`, `ARCHITECTURE.md`, aktualizacja `DECISIONS.md` i `CHANGELOG.md`

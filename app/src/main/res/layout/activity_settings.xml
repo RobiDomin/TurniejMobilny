@@ -170,7 +170,10 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/settings_theme_system" />
+                            android:maxLines="1"
+                            android:paddingHorizontal="6dp"
+                            android:text="@string/settings_theme_system"
+                            android:textSize="13sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnThemeLight"
@@ -178,7 +181,10 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/settings_theme_light" />
+                            android:maxLines="1"
+                            android:paddingHorizontal="6dp"
+                            android:text="@string/settings_theme_light"
+                            android:textSize="13sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnThemeDark"
@@ -186,7 +192,10 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/settings_theme_dark" />
+                            android:maxLines="1"
+                            android:paddingHorizontal="6dp"
+                            android:text="@string/settings_theme_dark"
+                            android:textSize="13sp" />
                     </com.google.android.material.button.MaterialButtonToggleGroup>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
