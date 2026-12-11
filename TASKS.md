@@ -21,11 +21,11 @@
 - [x] Weryfikacja kompilacji bazowej `assembleDebug` i `testDebugUnitTest`
 
 ### ETAP 3 – Implementacja bazy danych Room oraz Repository
-- [ ] Modele domenowe w `domain/model/`
-- [ ] Encje Room (`TournamentEntity`, `TeamEntity`, `MatchEntity`), konwertery i indeksy/klucze obce
-- [ ] DAO (`TournamentDao`, `TeamDao`, `MatchDao`) z reaktywnym `Flow`
-- [ ] `TournamentDatabase` z eksportem schematu i bez destrukcyjnej migracji
-- [ ] `ThemePreferences`, `TournamentRepository`, `TournamentRepositoryImpl`, `AppContainer` i `TurniejMobilnyApp`
+- [x] Modele domenowe w `domain/model/`
+- [x] Encje Room (`TournamentEntity`, `TeamEntity`, `MatchEntity`), konwertery i indeksy/klucze obce
+- [x] DAO (`TournamentDao`, `TeamDao`, `MatchDao`) z reaktywnym `Flow`
+- [x] `TournamentDatabase` z eksportem schematu i bez destrukcyjnej migracji
+- [x] `ThemePreferences`, `TournamentRepository`, `TournamentRepositoryImpl`, `AppContainer` i `TurniejMobilnyApp`
 
 ### ETAP 4 – Implementacja logiki biznesowej i testów jednostkowych
 - [ ] `StandingsCalculator` (W=3, R=1, P=0, 5 kryteriów sortowania, pomijanie nierozegranych)
